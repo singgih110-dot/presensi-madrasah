@@ -1,1000 +1,194 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Presensi Madrasah (Siswa &amp; Guru) - v3</title>
-<style>
-  :root {
-    --primary: #0f5132;
-    --primary-light: #e8f3ed;
-    --border: #cbd5e1;
-    --text: #0f172a;
-    --muted: #475569;
-    --bg: #f1f5f9;
-    --ok: #166534;
-    --warn: #92400e;
-    --info: #075985;
-    --dl: #6b21a8;
-    --bad: #991b1b;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-  }
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: #fff;
-    border-bottom: 1px solid var(--border);
-    padding: 12px 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand-logo {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--primary-light);
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 14px;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-  .brand-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .title h1 { margin: 0; font-size: 16px; color: var(--primary); }
-  .title p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-  .badge-sync {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    background: var(--primary-light);
-    color: var(--primary);
-  }
-  .mode-switch {
-    display: inline-flex;
-    background: #e2e8f0;
-    padding: 3px;
-    border-radius: 999px;
-    gap: 3px;
-  }
-  .mode-btn {
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 12px;
-    cursor: pointer;
-  }
-  .mode-btn.active {
-    background: var(--primary);
-    color: #fff;
-  }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-  button, select, input, textarea {
-    font-family: inherit;
-    font-size: 13px;
-  }
-  button {
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--text);
-    padding: 7px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-  }
-  button.active, button.primary {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-  }
-  button.danger {
-    background: #fef2f2;
-    color: var(--bad);
-    border-color: #fecaca;
-  }
-  main {
-    max-width: 1060px;
-    margin: 16px auto;
-    padding: 0 12px 48px;
-  }
-  .card {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 14px;
-  }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: end;
-    margin-bottom: 12px;
-  }
-  .field { flex: 1 1 160px; }
-  label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-  input, select, textarea {
-    width: 100%;
-    padding: 9px 10px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: #fff;
-  }
-  .quick-box {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px;
-    margin-bottom: 14px;
-  }
-  .quick-box h3 {
-    margin: 0 0 10px;
-    font-size: 14px;
-    color: var(--primary);
-  }
-  .status-preview {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    background: #e2e8f0;
-    color: #334155;
-  }
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .stat {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    background: #f8fafc;
-    text-align: center;
-  }
-  .stat .num { font-size: 20px; font-weight: 800; color: var(--primary); }
-  .stat .lbl { font-size: 11px; color: var(--muted); }
-  .person-list { display: grid; gap: 8px; }
-  .person-item {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    justify-content: space-between;
-    background: #fff;
-  }
-  .person-meta strong { display: block; font-size: 14px; }
-  .person-meta span { font-size: 12px; color: var(--muted); }
-  .status-pills { display: flex; gap: 5px; flex-wrap: wrap; }
-  .pill {
-    padding: 6px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .pill.H.selected { background: #dcfce7; color: var(--ok); border-color: #86efac; }
-  .pill.S.selected { background: #fef3c7; color: var(--warn); border-color: #fcd34d; }
-  .pill.I.selected { background: #e0f2fe; color: var(--info); border-color: #7dd3fc; }
-  .pill.DL.selected { background: #f3e8ff; color: var(--dl); border-color: #d8b4fe; }
-  .pill.A.selected { background: #fee2e2; color: var(--bad); border-color: #fca5a5; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-  }
-  th, td {
-    border: 1px solid var(--border);
-    padding: 5px 6px;
-    text-align: center;
-  }
-  th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: #fff; }
-  th { background: var(--primary-light); color: var(--primary); }
-  .table-wrap { overflow: auto; border-radius: 8px; border: 1px solid var(--border); }
-  .note { font-size: 12px; color: var(--muted); line-height: 1.45; }
-  .import-box {
-    border: 1px dashed var(--primary);
-    background: var(--primary-light);
-    border-radius: 10px;
-    padding: 12px;
-    margin-bottom: 14px;
-  }
-  @media print {
-    header, .no-print { display: none !important; }
-    .print-kop { display: flex !important; }
-    body { background: #fff; }
-    .card { border: none; padding: 0; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Presensi MIS NU 03 Situwangi</title>
+  <style>
+    :root{--bg:#f3f6f4;--card:#fff;--ink:#162019;--muted:#5c6b62;--accent:#1b5e3a;--line:#dce5df;}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}
+    body{margin:0;background:var(--bg);color:var(--ink);padding:16px;}
+    .wrap{max-width:440px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;}
+    h1{margin:0;font-size:19px;}
+    .sub{margin:4px 0 14px;font-size:12px;color:var(--muted);}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+    .tabs button{padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600;cursor:pointer;}
+    .tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;}
+    input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;}
+    .btn{width:100%;margin-top:16px;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;}
+    .msg{margin:10px 0 0;font-size:13px;color:var(--accent);min-height:20px;}
+  </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <div class="brand-logo" id="headerLogoBox" aria-label="Logo Madrasah">MI</div>
-    <div class="title">
-      <h1 id="headerTitle">Presensi Madrasah — MIS NU 03 Situwangi</h1>
-      <p><span id="headerSub">Kec. Rakit, Banjarnegara</span> • <span id="modeLabel">Mode: Siswa</span> • <span class="badge-sync" id="syncBadge">Mode Lokal (Siap Cloud)</span></p>
+  <div class="wrap">
+    <h1>Presensi MIS NU 03 Situwangi</h1>
+    <p class="sub">Input kehadiran harian</p>
+
+    <div class="tabs">
+      <button type="button" id="tab-guru" class="active" onclick="setMode('guru')">Guru</button>
+      <button type="button" id="tab-siswa" onclick="setMode('siswa')">Siswa</button>
     </div>
+
+    <label for="tgl">Tanggal</label>
+    <input type="date" id="tgl">
+
+    <div id="box-siswa" style="display:none;">
+      <label for="kelas">Kelas</label>
+      <select id="kelas" onchange="isiNamaSiswa()"></select>
+    </div>
+
+    <label for="nama">Nama</label>
+    <select id="nama"></select>
+
+    <div id="box-guru">
+      <label for="jabatan">Jabatan</label>
+      <select id="jabatan" onchange="muatExisting()">
+        <option value="Guru Kelas">Guru Kelas</option>
+        <option value="Guru Mapel">Guru Mapel</option>
+        <option value="Kepala Madrasah">Kepala Madrasah</option>
+      </select>
+    </div>
+
+    <label for="status">Status Kehadiran</label>
+    <select id="status" onchange="toggleKet()">
+      <option value="Hadir">Hadir</option>
+      <option value="Izin">Izin</option>
+      <option value="Sakit">Sakit</option>
+      <option value="Alfa">Alfa</option>
+    </select>
+
+    <div id="box-ket" style="display:none;">
+      <label for="ket">Keterangan</label>
+      <input type="text" id="ket" placeholder="Alasan izin">
+    </div>
+
+    <button type="button" class="btn" onclick="simpan()">Kirim</button>
+    <p class="msg" id="msg"></p>
   </div>
-  <div class="mode-switch no-print" role="group" aria-label="Pilih Mode Presensi">
-    <button id="btnModeSiswa" class="mode-btn active" onclick="setMode('siswa')">Siswa</button>
-    <button id="btnModeGuru" class="mode-btn" onclick="setMode('guru')">Guru &amp; Tendik</button>
-  </div>
-  <div class="tabs no-print">
-    <button id="tab-absen" class="active" onclick="setTab('absen')">Input Harian</button>
-    <button id="tab-rekap" onclick="setTab('rekap')">Rekap Bulanan</button>
-    <button id="tab-kelola" onclick="setTab('kelola')">Upload &amp; Kelola Data</button>
-  </div>
-</header>
 
-<main>
-  <div class="card print-kop" style="display:none; align-items:center; gap:12px; margin-bottom:12px;">
-    <div class="brand-logo" id="printLogoBox">MI</div>
-    <div>
-      <div id="printTitle" style="font-size:16px; font-weight:800; color:var(--primary);">MIS NU 03 Situwangi</div>
-      <div id="printSub" class="note">Rekap Presensi Madrasah</div>
-    </div>
-  </div>
-  <!-- TAB 1: INPUT HARIAN -->
-  <section id="view-absen" class="card">
-    <div class="quick-box">
-      <h3>Input Cepat (Dropdown — Praktis di HP)</h3>
-      <div class="row" style="margin-bottom:8px;">
-        <div class="field">
-          <label>1. Tanggal</label>
-          <input type="date" id="tglAbsen" onchange="syncQuickStatus(); renderAbsen();">
-        </div>
-        <div class="field">
-          <label id="lblQuickGroup">2. Pilih Kelas</label>
-          <select id="quickGroup" onchange="populateQuickNames(); renderAbsen();"></select>
-        </div>
-        <div class="field">
-          <label id="lblQuickName">3. Pilih Nama</label>
-          <select id="quickName" onchange="syncQuickStatus();"></select>
-        </div>
-        <div class="field">
-          <label>4. Status Kehadiran</label>
-          <select id="quickStatus"></select>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button class="primary" onclick="simpanQuick()">Simpan Status</button>
-        </div>
-      </div>
-      <div class="note">Status tersimpan pada tanggal terpilih: <span id="quickInfo" class="status-preview">-</span></div>
-    </div>
+  <script>
+    const MASTER_KEY = 'minu03_master_v1';
+    const ABSEN_KEY  = 'minu03_absen_v1';
 
-    <div class="row">
-      <div class="field" style="max-width:220px;">
-        <label id="lblFilterAbsen">Filter Daftar Kelas</label>
-        <select id="filterAbsen" onchange="renderAbsen()"></select>
-      </div>
-      <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button onclick="setSemua('H')">Semua Hadir (Filter)</button>
-        <button class="primary" onclick="simpanDanKirim()">Kirim ke Cloud / Simpan</button>
-      </div>
-    </div>
-
-    <div class="stats" id="statsAbsen"></div>
-    <div class="person-list" id="listAbsen"></div>
-  </section>
-
-  <!-- TAB 2: REKAP BULANAN -->
-  <section id="view-rekap" class="card" style="display:none;">
-    <div class="row no-print">
-      <div class="field">
-        <label>Bulan Rekap</label>
-        <input type="month" id="bulanRekap" onchange="renderRekap()">
-      </div>
-      <div class="field">
-        <label id="lblFilterRekap">Rombel / Kelas</label>
-        <select id="filterRekap" onchange="renderRekap()"></select>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="primary" onclick="downloadRekapCSV()">Download Rekap CSV (Excel)</button>
-        <button onclick="window.print()">Cetak / PDF</button>
-      </div>
-    </div>
-    <div id="judulRekap" style="font-weight:700; margin-bottom:8px;"></div>
-    <div class="table-wrap">
-      <table>
-        <thead id="theadRekap"></thead>
-        <tbody id="tbodyRekap"></tbody>
-      </table>
-    </div>
-    <p class="note" id="ketRekap" style="margin-top:8px;"></p>
-  </section>
-
-  <!-- TAB 3: UPLOAD & KELOLA DATA -->
-  <section id="view-kelola" class="card" style="display:none;">
-    <div class="quick-box" style="margin-bottom:14px;">
-      <h3>Identitas Madrasah &amp; Logo</h3>
-      <div class="row" style="align-items:center;">
-        <div class="brand-logo" id="previewLogoBox" style="width:58px;height:58px;">MI</div>
-        <div class="field">
-          <label>Nama Madrasah</label>
-          <input type="text" id="cfgNamaMadrasah" placeholder="MIS NU 03 Situwangi">
-        </div>
-        <div class="field">
-          <label>Keterangan / Alamat Singkat</label>
-          <input type="text" id="cfgSubMadrasah" placeholder="Kec. Rakit, Banjarnegara">
-        </div>
-      </div>
-      <div class="row" style="margin-bottom:0;">
-        <div class="field">
-          <label>Upload Logo Madrasah (PNG/JPG/SVG)</label>
-          <input type="file" id="logoUploadInput" accept="image/*" onchange="uploadLogo(event)">
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="primary" onclick="simpanIdentitas()">Simpan Identitas</button>
-          <button class="danger" onclick="hapusLogo()">Hapus Logo</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="import-box">
-      <h3 style="margin:0 0 6px; font-size:14px; color:var(--primary);" id="judulUpload">Upload Daftar Nama Siswa / Guru (CSV atau Tempel Massal)</h3>
-      <p class="note" style="margin:0 0 10px;">Format file <strong>.csv</strong> (bisa disimpan dari Excel): 2 kolom <code>Nama,Kelas/Unit</code> (misal: <code>Ahmad Fauzan,Kelas 1</code> atau <code>Siti Aminah,Guru Kelas</code>).</p>
-      <div class="row" style="margin-bottom:8px;">
-        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="primary" onclick="document.getElementById('csvUploadInput').click()">Upload File CSV</button>
-          <input type="file" id="csvUploadInput" accept=".csv,.txt" style="display:none" onchange="uploadCSV(event)">
-          <button onclick="downloadTemplateCSV()">Download Template CSV</button>
-        </div>
-      </div>
-      <label>Atau tempel daftar (1 baris = <code>Nama,Kelas/Unit</code>)</label>
-      <textarea id="bulkPaste" rows="4" placeholder="Contoh:&#10;Ahmad Fauzan,Kelas 1&#10;Aisyah Putri,Kelas 1"></textarea>
-      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button class="primary" onclick="importBulkText()">Tambahkan dari Teks</button>
-        <label style="margin:0; font-weight:500;"><input type="checkbox" id="replaceExisting" style="width:auto; margin-right:4px;">Ganti seluruh daftar mode aktif</label>
-      </div>
-    </div>
-
-    <h2 style="margin:12px 0 8px; font-size:15px; color:var(--primary);">Sinkronisasi Cloud (Opsional — Google Apps Script Web App)</h2>
-    <div class="row">
-      <div class="field" style="flex:3 1 320px;">
-        <label>Endpoint URL Web App (kosongkan jika cukup simpan di HP/browser)</label>
-        <input type="text" id="endpointUrl" placeholder="https://script.google.com/macros/s/.../exec">
-      </div>
-      <button class="primary" onclick="simpanEndpoint()">Simpan URL</button>
-      <button onclick="tarikDariCloud()">Tarik Data Cloud</button>
-    </div>
-
-    <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
-
-    <h2 id="judulKelola" style="margin:0 0 8px; font-size:15px; color:var(--primary);">Tambah Satu Per Satu</h2>
-    <div class="row">
-      <div class="field"><label id="lblNewNama">Nama Siswa</label><input type="text" id="newNama" placeholder="Nama lengkap"></div>
-      <div class="field" style="max-width:190px;"><label id="lblNewGroup">Kelas</label><select id="newGroup"></select></div>
-      <button class="primary" onclick="tambahData()">+ Tambah</button>
-    </div>
-
-    <div class="row" style="margin-top:8px;">
-      <button onclick="backupJSON()">Backup Semua Data (.json)</button>
-      <button onclick="document.getElementById('restoreJson').click()">Restore (.json)</button>
-      <input type="file" id="restoreJson" accept=".json" style="display:none" onchange="restoreJSON(event)">
-      <button class="danger" onclick="resetContoh()">Reset Data Contoh</button>
-    </div>
-
-    <div class="person-list" id="listKelola" style="margin-top:12px;"></div>
-  </section>
-</main>
-
-<script>
-const STORAGE_KEY = "PRESENSI_MADRASAH_GABUNGAN_V3";
-
-const GROUPS = {
-  siswa: ["Kelas 1", "Kelas 2", "Kelas 3", "Kelas 4", "Kelas 5", "Kelas 6"],
-  guru: ["Guru Kelas", "Guru Mapel", "Tendik"]
-};
-
-const STATUS_CODES = {
-  siswa: ["H", "S", "I", "A"],
-  guru: ["H", "S", "I", "DL", "A"]
-};
-
-const STATUS_LABELS = {
-  H: "Hadir (H)",
-  S: "Sakit (S)",
-  I: "Izin (I)",
-  DL: "Dinas Luar (DL)",
-  A: "Alfa (A)"
-};
-
-const DEFAULT_DB = {
-  endpoint: "",
-  madrasah: {
-    nama: "MIS NU 03 Situwangi",
-    sub: "Kec. Rakit, Banjarnegara",
-    logo: ""
-  },
-  siswa: {
-    list: [
-      { id: "s-1", nama: "Muhammad Syariful Anam", group: "Kelas 1" },
-      { id: "s-2", nama: "Aisyah Nurul Hidayah", group: "Kelas 1" },
-      { id: "s-3", nama: "Rizky Pratama", group: "Kelas 2" },
-      { id: "s-4", nama: "Nadia Putri Maharani", group: "Kelas 3" }
-    ],
-    records: {}
-  },
-  guru: {
-    list: [
-      { id: "g-1", nama: "Singgih Susilo M.U., S.Pd.", group: "Tendik" },
-      { id: "g-2", nama: "Siti Aminah, S.Pd.I.", group: "Guru Kelas" },
-      { id: "g-3", nama: "Ahmad Fauzan, S.Pd.", group: "Guru Mapel" }
-    ],
-    records: {}
-  }
-};
-
-let currentMode = "siswa";
-let db = loadDB();
-
-function loadDB() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DB));
-    const p = JSON.parse(raw);
-    const m = p.madrasah || {};
-    return {
-      endpoint: p.endpoint || "",
-      madrasah: {
-        nama: m.nama || DEFAULT_DB.madrasah.nama,
-        sub: m.sub !== undefined ? m.sub : DEFAULT_DB.madrasah.sub,
-        logo: m.logo || ""
-      },
+    const DEFAULT_MASTER = {
+      guru: [
+        { nama: 'AAN LISTIANI', jabatan: 'Guru Kelas' },
+        { nama: 'JAMILIN S.Pd.I.', jabatan: 'Guru Kelas' },
+        { nama: 'MASTUR S.Pd.I', jabatan: 'Guru Mapel' },
+        { nama: 'AJRI SUEBAH S.Pd.SD,', jabatan: 'Guru Kelas' },
+        { nama: 'SINGGIH SUSILO MUGI URIPTO S.Pd.I.', jabatan: 'Kepala Madrasah' },
+        { nama: "UMI MAR'ATI S.Pd.I.", jabatan: 'Guru Kelas' },
+        { nama: 'UMU SALAMAH', jabatan: 'Guru Kelas' },
+        { nama: 'HAJAROH A..Ma.Pust, S.Pd.', jabatan: 'Guru Kelas' },
+        { nama: 'VETI ROSITA', jabatan: 'Guru Mapel' }
+      ],
       siswa: {
-        list: Array.isArray(p.siswa && p.siswa.list) ? p.siswa.list : DEFAULT_DB.siswa.list,
-        records: (p.siswa && p.siswa.records) || {}
-      },
-      guru: {
-        list: Array.isArray(p.guru && p.guru.list) ? p.guru.list : DEFAULT_DB.guru.list,
-        records: (p.guru && p.guru.records) || {}
+        'Kelas 1': ['Contoh Siswa 1A'],
+        'Kelas 2': ['Contoh Siswa 2A'],
+        'Kelas 3': ['Contoh Siswa 3A'],
+        'Kelas 4': ['Contoh Siswa 4A'],
+        'Kelas 5': ['Contoh Siswa 5A'],
+        'Kelas 6': ['Contoh Siswa 6A']
       }
     };
-  } catch (e) {
-    return JSON.parse(JSON.stringify(DEFAULT_DB));
-  }
-}
 
-function saveDB() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-  updateHeader();
-}
+    let mode = 'guru';
 
-function setLogoBox(el, logo, fallbackText) {
-  if (!el) return;
-  if (logo) {
-    el.innerHTML = `<img src="${logo}" alt="Logo Madrasah">`;
-  } else {
-    el.textContent = fallbackText || "MI";
-  }
-}
+    const getMaster = () => {
+      try {
+        const m = JSON.parse(localStorage.getItem(MASTER_KEY) || 'null');
+        return {
+          guru: Array.isArray(m?.guru) && m.guru.length ? m.guru : DEFAULT_MASTER.guru,
+          siswa: m?.siswa && Object.keys(m.siswa).length ? m.siswa : DEFAULT_MASTER.siswa
+        };
+      } catch { return DEFAULT_MASTER; }
+    };
+    const getAbsen = () => JSON.parse(localStorage.getItem(ABSEN_KEY) || '{}');
+    const setAbsen = (d) => localStorage.setItem(ABSEN_KEY, JSON.stringify(d));
 
-function renderBranding() {
-  const m = db.madrasah || DEFAULT_DB.madrasah;
-  const nama = m.nama || DEFAULT_DB.madrasah.nama;
-  const sub = m.sub || "";
-  const initials = nama.split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "MI";
+    function setMode(m) {
+      mode = m;
+      document.getElementById('tab-guru').classList.toggle('active', m === 'guru');
+      document.getElementById('tab-siswa').classList.toggle('active', m === 'siswa');
+      document.getElementById('box-guru').style.display  = m === 'guru'  ? 'block' : 'none';
+      document.getElementById('box-siswa').style.display = m === 'siswa' ? 'block' : 'none';
 
-  document.title = `Presensi Madrasah — ${nama}`;
-  document.getElementById("headerTitle").textContent = `Presensi Madrasah — ${nama}`;
-  document.getElementById("headerSub").textContent = sub || "Madrasah Ibtidaiyah";
-  document.getElementById("printTitle").textContent = nama;
-  document.getElementById("printSub").textContent = sub ? `${sub} • Rekap Presensi` : "Rekap Presensi";
-
-  setLogoBox(document.getElementById("headerLogoBox"), m.logo, initials);
-  setLogoBox(document.getElementById("printLogoBox"), m.logo, initials);
-  setLogoBox(document.getElementById("previewLogoBox"), m.logo, initials);
-
-  const inpNama = document.getElementById("cfgNamaMadrasah");
-  const inpSub = document.getElementById("cfgSubMadrasah");
-  if (inpNama && document.activeElement !== inpNama) inpNama.value = nama;
-  if (inpSub && document.activeElement !== inpSub) inpSub.value = sub;
-}
-
-function simpanIdentitas() {
-  const nama = document.getElementById("cfgNamaMadrasah").value.trim() || DEFAULT_DB.madrasah.nama;
-  const sub = document.getElementById("cfgSubMadrasah").value.trim();
-  db.madrasah = {
-    nama,
-    sub,
-    logo: (db.madrasah && db.madrasah.logo) || ""
-  };
-  saveDB();
-  alert("Identitas madrasah disimpan.");
-}
-
-function uploadLogo(e) {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  if (file.size > 600 * 1024) {
-    alert("Ukuran logo sebaiknya di bawah 600 KB agar penyimpanan browser tetap ringan.");
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    db.madrasah = db.madrasah || { nama: DEFAULT_DB.madrasah.nama, sub: DEFAULT_DB.madrasah.sub, logo: "" };
-    db.madrasah.logo = String(reader.result || "");
-    saveDB();
-    alert("Logo madrasah berhasil dipasang.");
-  };
-  reader.readAsDataURL(file);
-  e.target.value = "";
-}
-
-function hapusLogo() {
-  if (!db.madrasah) return;
-  db.madrasah.logo = "";
-  saveDB();
-}
-
-function updateHeader() {
-  renderBranding();
-  document.getElementById("modeLabel").textContent = currentMode === "siswa" ? "Mode: Siswa" : "Mode: Guru & Tendik";
-  document.getElementById("syncBadge").textContent = db.endpoint ? "Cloud Aktif" : "Mode Lokal (Siap Cloud)";
-  document.getElementById("btnModeSiswa").classList.toggle("active", currentMode === "siswa");
-  document.getElementById("btnModeGuru").classList.toggle("active", currentMode === "guru");
-}
-
-function getAllGroupsForMode() {
-  const base = GROUPS[currentMode];
-  const dynamic = db[currentMode].list.map(x => x.group).filter(Boolean);
-  return Array.from(new Set([...base, ...dynamic]));
-}
-
-function populateFilters() {
-  const opts = getAllGroupsForMode();
-  const isSiswa = currentMode === "siswa";
-  document.getElementById("lblQuickGroup").textContent = isSiswa ? "2. Pilih Kelas" : "2. Pilih Unit / Jabatan";
-  document.getElementById("lblQuickName").textContent = isSiswa ? "3. Pilih Nama Siswa" : "3. Pilih Nama Guru";
-  document.getElementById("lblFilterAbsen").textContent = isSiswa ? "Filter Daftar Kelas" : "Filter Daftar Unit";
-  document.getElementById("lblFilterRekap").textContent = isSiswa ? "Rombel / Kelas" : "Unit / Jabatan";
-  document.getElementById("lblNewGroup").textContent = isSiswa ? "Kelas" : "Unit / Jabatan";
-  document.getElementById("lblNewNama").textContent = isSiswa ? "Nama Siswa" : "Nama Guru / Tendik";
-  document.getElementById("judulUpload").textContent = isSiswa ? "Upload Daftar Nama Siswa (CSV atau Tempel Massal)" : "Upload Daftar Nama Guru & Tendik (CSV atau Tempel Massal)";
-
-  const filterHtml = `<option value="Semua">Semua</option>` + opts.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
-  document.getElementById("filterAbsen").innerHTML = filterHtml;
-  document.getElementById("filterRekap").innerHTML = filterHtml;
-  document.getElementById("quickGroup").innerHTML = opts.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
-  document.getElementById("newGroup").innerHTML = opts.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
-
-  const codes = STATUS_CODES[currentMode];
-  document.getElementById("quickStatus").innerHTML = codes.map(c => `<option value="${c}">${STATUS_LABELS[c]}</option>`).join("");
-  populateQuickNames();
-}
-
-function populateQuickNames() {
-  const grp = document.getElementById("quickGroup").value;
-  const sel = document.getElementById("quickName");
-  const filtered = db[currentMode].list.filter(x => x.group === grp);
-  if (!filtered.length) {
-    sel.innerHTML = `<option value="">-- Belum ada nama di ${esc(grp)} --</option>`;
-  } else {
-    sel.innerHTML = filtered.map(x => `<option value="${x.id}">${esc(x.nama)}</option>`).join("");
-  }
-  syncQuickStatus();
-}
-
-function syncQuickStatus() {
-  const tgl = document.getElementById("tglAbsen").value;
-  const id = document.getElementById("quickName").value;
-  const info = document.getElementById("quickInfo");
-  if (!id) {
-    info.textContent = "Belum ada nama dipilih";
-    return;
-  }
-  const saved = db[currentMode].records[tgl] && db[currentMode].records[tgl][id];
-  if (saved) {
-    document.getElementById("quickStatus").value = saved;
-    info.textContent = `${STATUS_LABELS[saved] || saved} (sudah tersimpan)`;
-  } else {
-    document.getElementById("quickStatus").value = "H";
-    info.textContent = "Belum disimpan (default Hadir)";
-  }
-}
-
-function simpanQuick() {
-  const tgl = document.getElementById("tglAbsen").value;
-  const id = document.getElementById("quickName").value;
-  const status = document.getElementById("quickStatus").value;
-  if (!id) return alert("Pilih nama terlebih dulu.");
-  if (!db[currentMode].records[tgl]) db[currentMode].records[tgl] = {};
-  db[currentMode].records[tgl][id] = status;
-  saveDB();
-  syncQuickStatus();
-  renderAbsen();
-}
-
-function setMode(mode) {
-  currentMode = mode;
-  updateHeader();
-  populateFilters();
-  renderAbsen();
-  renderRekap();
-  renderKelola();
-}
-
-function setTab(tab) {
-  ["absen", "rekap", "kelola"].forEach(t => {
-    document.getElementById("view-" + t).style.display = t === tab ? "" : "none";
-    document.getElementById("tab-" + t).classList.toggle("active", t === tab);
-  });
-  if (tab === "absen") { populateFilters(); renderAbsen(); }
-  if (tab === "rekap") renderRekap();
-  if (tab === "kelola") renderKelola();
-}
-
-function getFiltered(groupVal) {
-  const list = db[currentMode].list;
-  if (!groupVal || groupVal === "Semua") return list;
-  return list.filter(item => item.group === groupVal);
-}
-
-function renderAbsen() {
-  const tgl = document.getElementById("tglAbsen").value;
-  const grp = document.getElementById("filterAbsen").value;
-  const codes = STATUS_CODES[currentMode];
-  const dayRec = db[currentMode].records[tgl] || {};
-  const list = getFiltered(grp);
-
-  const counts = {};
-  codes.forEach(c => counts[c] = 0);
-  list.forEach(item => {
-    const st = dayRec[item.id] || "H";
-    if (counts[st] !== undefined) counts[st]++;
-  });
-
-  let statsHtml = `<div class="stat"><div class="num">${list.length}</div><div class="lbl">Total</div></div>`;
-  const labels = { H: "Hadir", S: "Sakit", I: "Izin", DL: "Dinas Luar", A: "Alfa" };
-  codes.forEach(c => {
-    statsHtml += `<div class="stat"><div class="num">${counts[c]}</div><div class="lbl">${labels[c]} (${c})</div></div>`;
-  });
-  document.getElementById("statsAbsen").innerHTML = statsHtml;
-
-  document.getElementById("listAbsen").innerHTML = list.map(item => {
-    const cur = dayRec[item.id] || "H";
-    return `
-      <div class="person-item">
-        <div class="person-meta">
-          <strong>${esc(item.nama)}</strong>
-          <span>${esc(item.group)}</span>
-        </div>
-        <div class="status-pills">
-          ${codes.map(code => `
-            <button class="pill ${code} ${cur === code ? "selected" : ""}" onclick="setStatus('${item.id}','${code}')">${code}</button>
-          `).join("")}
-        </div>
-      </div>
-    `;
-  }).join("") || `<p class="note">Belum ada data pada kategori ini.</p>`;
-}
-
-function setStatus(id, code) {
-  const tgl = document.getElementById("tglAbsen").value;
-  if (!db[currentMode].records[tgl]) db[currentMode].records[tgl] = {};
-  db[currentMode].records[tgl][id] = code;
-  saveDB();
-  syncQuickStatus();
-  renderAbsen();
-}
-
-function setSemua(code) {
-  const tgl = document.getElementById("tglAbsen").value;
-  const grp = document.getElementById("filterAbsen").value;
-  if (!db[currentMode].records[tgl]) db[currentMode].records[tgl] = {};
-  getFiltered(grp).forEach(item => { db[currentMode].records[tgl][item.id] = code; });
-  saveDB();
-  syncQuickStatus();
-  renderAbsen();
-}
-
-async function simpanDanKirim() {
-  const tgl = document.getElementById("tglAbsen").value;
-  const grp = document.getElementById("filterAbsen").value;
-  if (!db[currentMode].records[tgl]) db[currentMode].records[tgl] = {};
-  getFiltered(grp).forEach(item => {
-    if (!db[currentMode].records[tgl][item.id]) db[currentMode].records[tgl][item.id] = "H";
-  });
-  saveDB();
-
-  if (!db.endpoint) {
-    alert(`Presensi ${currentMode} tersimpan di HP/browser.`);
-    return;
-  }
-  try {
-    await fetch(db.endpoint, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "save_attendance",
-        kategori: currentMode,
-        date: tgl,
-        records: db[currentMode].records[tgl],
-        list: db[currentMode].list
-      })
-    });
-    alert(`Tersimpan lokal & dikirim ke Cloud (${currentMode}).`);
-  } catch (err) {
-    alert("Tersimpan lokal, gagal kirim ke Cloud: " + err.message);
-  }
-}
-
-function renderRekap() {
-  const ym = document.getElementById("bulanRekap").value;
-  const grp = document.getElementById("filterRekap").value;
-  const codes = STATUS_CODES[currentMode];
-  const [y, m] = ym.split("-").map(Number);
-  const days = new Date(y, m, 0).getDate();
-  const list = getFiltered(grp);
-  const colGrp = currentMode === "siswa" ? "Kelas" : "Unit";
-
-  document.getElementById("judulRekap").textContent =
-    `Rekap Presensi ${currentMode === "siswa" ? "Siswa" : "Guru & Tendik"} • Bulan ${ym} • ${grp}`;
-
-  let th = `<tr><th>Nama</th><th>${colGrp}</th>`;
-  for (let d = 1; d <= days; d++) th += `<th>${d}</th>`;
-  codes.forEach(c => th += `<th>${c}</th>`);
-  th += "</tr>";
-  document.getElementById("theadRekap").innerHTML = th;
-
-  document.getElementById("tbodyRekap").innerHTML = list.map(item => {
-    const cnt = {};
-    codes.forEach(c => cnt[c] = 0);
-    let cells = `<td><strong>${esc(item.nama)}</strong></td><td>${esc(item.group)}</td>`;
-    for (let d = 1; d <= days; d++) {
-      const key = `${ym}-${String(d).padStart(2, "0")}`;
-      const st = (db[currentMode].records[key] && db[currentMode].records[key][item.id]) || "";
-      if (st && cnt[st] !== undefined) cnt[st]++;
-      cells += `<td>${st}</td>`;
+      const master = getMaster();
+      if (m === 'guru') {
+        const sel = document.getElementById('nama');
+        sel.innerHTML = master.guru.map(g => `<option>${esc(g.nama)}</option>`).join('');
+        document.getElementById('jabatan').value = master.guru[0]?.jabatan || 'Guru Kelas';
+        muatExisting();
+      } else {
+        const kSel = document.getElementById('kelas');
+        const kelasList = Object.keys(master.siswa).filter(k => k !== 'Lulus');
+        kSel.innerHTML = kelasList.map(k => `<option>${esc(k)}</option>`).join('');
+        isiNamaSiswa();
+      }
     }
-    codes.forEach(c => cells += `<td><strong>${cnt[c]}</strong></td>`);
-    return `<tr>${cells}</tr>`;
-  }).join("");
 
-  document.getElementById("ketRekap").innerHTML = currentMode === "siswa"
-    ? "Keterangan: <strong>H</strong> = Hadir, <strong>S</strong> = Sakit, <strong>I</strong> = Izin, <strong>A</strong> = Alfa."
-    : "Keterangan: <strong>H</strong> = Hadir, <strong>S</strong> = Sakit, <strong>I</strong> = Izin, <strong>DL</strong> = Dinas Luar, <strong>A</strong> = Alfa.";
-}
-
-function downloadRekapCSV() {
-  const ym = document.getElementById("bulanRekap").value;
-  const grp = document.getElementById("filterRekap").value;
-  const codes = STATUS_CODES[currentMode];
-  const [y, m] = ym.split("-").map(Number);
-  const days = new Date(y, m, 0).getDate();
-  const list = getFiltered(grp);
-  const colGrp = currentMode === "siswa" ? "Kelas" : "Unit";
-
-  const header = ["Nama", colGrp];
-  for (let d = 1; d <= days; d++) header.push(`Tgl ${d}`);
-  codes.forEach(c => header.push(c));
-
-  const lines = [header.map(q).join(",")];
-  list.forEach(item => {
-    const cnt = {};
-    codes.forEach(c => cnt[c] = 0);
-    const row = [item.nama, item.group];
-    for (let d = 1; d <= days; d++) {
-      const key = `${ym}-${String(d).padStart(2, "0")}`;
-      const st = (db[currentMode].records[key] && db[currentMode].records[key][item.id]) || "";
-      if (st && cnt[st] !== undefined) cnt[st]++;
-      row.push(st);
+    function isiNamaSiswa() {
+      const master = getMaster();
+      const k = document.getElementById('kelas').value;
+      const list = master.siswa[k] || [];
+      document.getElementById('nama').innerHTML = list.map(n => `<option>${esc(n)}</option>`).join('');
+      muatExisting();
     }
-    codes.forEach(c => row.push(cnt[c]));
-    lines.push(row.map(q).join(","));
-  });
 
-  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `rekap_${currentMode}_${ym}_${grp.replace(/\s+/g, "_")}.csv`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
+    function toggleKet() {
+      const isIzin = document.getElementById('status').value === 'Izin';
+      document.getElementById('box-ket').style.display = isIzin ? 'block' : 'none';
+      if (!isIzin) document.getElementById('ket').value = '';
+    }
 
-function downloadTemplateCSV() {
-  const isSiswa = currentMode === "siswa";
-  const content = isSiswa
-    ? "Nama,Kelas\nAhmad Fauzan,Kelas 1\nAisyah Putri,Kelas 1\nBudi Santoso,Kelas 2"
-    : "Nama,Unit\nSiti Aminah S.Pd.I.,Guru Kelas\nAhmad Fauzan S.Pd.,Guru Mapel\nBudi Operator,Tendik";
-  const blob = new Blob(["\uFEFF" + content], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `template_daftar_${currentMode}.csv`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
+    function recKey() {
+      const tgl = document.getElementById('tgl').value;
+      const nama = document.getElementById('nama').value;
+      return mode === 'siswa'
+        ? `siswa|${tgl}|${document.getElementById('kelas').value}|${nama}`
+        : `guru|${tgl}|${nama}`;
+    }
 
-function parseLinesToItems(text) {
-  const defaultGrp = GROUPS[currentMode][0];
-  const prefix = currentMode === "siswa" ? "s-" : "g-";
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const items = [];
-  lines.forEach((line, idx) => {
-    const parts = line.split(/[;,\t]/).map(p => p.trim().replace(/^"|"$/g, ""));
-    if (!parts[0]) return;
-    const lower0 = parts[0].toLowerCase();
-    if (idx === 0 && (lower0 === "nama" || lower0 === "nama lengkap" || lower0 === "nama siswa")) return;
-    items.push({
-      id: prefix + Date.now() + "-" + idx,
-      nama: parts[0],
-      group: parts[1] || defaultGrp
-    });
-  });
-  return items;
-}
+    function muatExisting() {
+      const rec = getAbsen()[recKey()];
+      if (mode === 'guru') {
+        const g = getMaster().guru.find(x => x.nama === document.getElementById('nama').value);
+        document.getElementById('jabatan').value = rec?.jabatan || g?.jabatan || 'Guru Kelas';
+      }
+      document.getElementById('status').value = rec?.status || 'Hadir';
+      document.getElementById('ket').value = rec?.keterangan || '';
+      toggleKet();
+      document.getElementById('msg').textContent = rec ? 'Sudah tersimpan (bisa diedit).' : '';
+    }
 
-function applyImportedItems(items) {
-  if (!items.length) return alert("Tidak ada baris nama valid yang ditemukan.");
-  const replace = document.getElementById("replaceExisting").checked;
-  if (replace) {
-    db[currentMode].list = items;
-  } else {
-    db[currentMode].list = db[currentMode].list.concat(items);
-  }
-  saveDB();
-  populateFilters();
-  renderKelola();
-  renderAbsen();
-  alert(`Berhasil mengimpor ${items.length} data (${currentMode}).`);
-}
-
-function uploadCSV(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
-    const items = parseLinesToItems(String(r.result || ""));
-    applyImportedItems(items);
-    e.target.value = "";
-  };
-  r.readAsText(file);
-}
-
-function importBulkText() {
-  const txt = document.getElementById("bulkPaste").value;
-  const items = parseLinesToItems(txt);
-  applyImportedItems(items);
-  document.getElementById("bulkPaste").value = "";
-}
-
-function simpanEndpoint() {
-  db.endpoint = document.getElementById("endpointUrl").value.trim();
-  saveDB();
-  alert("URL Cloud disimpan.");
-}
-
-async function tarikDariCloud() {
-  if (!db.endpoint) return alert("Isi Endpoint URL terlebih dulu.");
-  try {
-    const res = await fetch(`${db.endpoint}?action=get_all&kategori=${currentMode}`);
-    const data = await res.json();
-    if (Array.isArray(data.list)) db[currentMode].list = data.list;
-    if (data.records && typeof data.records === "object") db[currentMode].records = data.records;
-    saveDB();
-    populateFilters();
-    renderKelola();
-    renderAbsen();
-    alert(`Data ${currentMode} berhasil ditarik dari Cloud.`);
-  } catch (err) {
-    alert("Gagal menarik data: " + err.message);
-  }
-}
-
-function tambahData() {
-  const nama = document.getElementById("newNama").value.trim();
-  const group = document.getElementById("newGroup").value;
-  if (!nama) return;
-  const prefix = currentMode === "siswa" ? "s-" : "g-";
-  db[currentMode].list.push({ id: prefix + Date.now(), nama, group });
-  document.getElementById("newNama").value = "";
-  saveDB();
-  populateFilters();
-  renderKelola();
-}
-
-function hapusData(id) {
-  db[currentMode].list = db[currentMode].list.filter(item => item.id !== id);
-  saveDB();
-  populateFilters();
-  renderKelola();
-}
-
-function renderKelola() {
-  document.getElementById("endpointUrl").value = db.endpoint || "";
-  document.getElementById("listKelola").innerHTML = db[currentMode].list.map(item => `
-    <div class="person-item">
-      <div class="person-meta"><strong>${esc(item.nama)}</strong><span>${esc(item.group)}</span></div>
-      <button class="danger" onclick="hapusData('${item.id}')">Hapus</button>
-    </div>
-  `).join("");
-}
-
-function backupJSON() {
-  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `backup_presensi_gabungan_v2_${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-function restoreJSON(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
-    try {
-      const p = JSON.parse(r.result);
-      db = {
-        endpoint: p.endpoint || db.endpoint || "",
-        madrasah: p.madrasah || db.madrasah || DEFAULT_DB.madrasah,
-        siswa: p.siswa || db.siswa,
-        guru: p.guru || db.guru
+    function simpan() {
+      const tgl = document.getElementById('tgl').value;
+      const nama = document.getElementById('nama').value;
+      const status = document.getElementById('status').value;
+      const keterangan = document.getElementById('ket').value.trim();
+      if (!tgl || !nama) return;
+      if (status === 'Izin' && !keterangan) {
+        document.getElementById('msg').textContent = 'Isi keterangan izin dulu.';
+        return;
+      }
+      const db = getAbsen();
+      db[recKey()] = {
+        mode, tanggal: tgl, nama,
+        kelas: mode === 'siswa' ? document.getElementById('kelas').value : '',
+        jabatan: mode === 'guru' ? document.getElementById('jabatan').value : '',
+        status, keterangan, updatedAt: new Date().toISOString()
       };
-      saveDB();
-      populateFilters();
-      renderKelola();
-      renderAbsen();
-      alert("Restore berhasil.");
-    } catch {
-      alert("File JSON tidak valid.");
+      setAbsen(db);
+      document.getElementById('msg').textContent = 'Tersimpan.';
     }
-  };
-  r.readAsText(file);
-}
 
-function resetContoh() {
-  if (!confirm("Kembalikan ke data contoh untuk Siswa & Guru?")) return;
-  db = JSON.parse(JSON.stringify(DEFAULT_DB));
-  saveDB();
-  populateFilters();
-  renderKelola();
-  renderAbsen();
-}
+    function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-function q(v) { return `"${String(v ?? "").replace(/"/g, '""')}"`; }
-function esc(v) {
-  return String(v ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-}
-
-// Init
-const now = new Date();
-document.getElementById("tglAbsen").value = now.toISOString().slice(0, 10);
-document.getElementById("bulanRekap").value = now.toISOString().slice(0, 7);
-updateHeader();
-populateFilters();
-renderAbsen();
-</script>
+    document.getElementById('tgl').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('tgl').addEventListener('change', muatExisting);
+    document.getElementById('nama').addEventListener('change', muatExisting);
+    setMode('guru');
+  </script>
 </body>
 </html>
