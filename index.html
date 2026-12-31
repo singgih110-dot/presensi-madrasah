@@ -26,10 +26,7 @@
       color: var(--text);
       padding: 20px 14px 40px;
     }
-    .wrap {
-      max-width: 680px;
-      margin: 0 auto;
-    }
+    .wrap { max-width: 680px; margin: 0 auto; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -46,15 +43,8 @@
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
-    h1 {
-      margin: 0;
-      font-size: 1.25rem;
-    }
-    .sub {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 4px;
-    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
     .btn-link {
       text-decoration: none;
       background: #eef5f2;
@@ -71,17 +61,9 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
-    @media (max-width: 560px) {
-      .grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
     .full { grid-column: 1 / -1; }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--text);
-    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
@@ -92,46 +74,16 @@
       color: var(--text);
     }
     textarea { min-height: 74px; resize: vertical; }
-    .actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      flex: 1;
-      min-width: 180px;
-    }
+    .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    button { border: 0; border-radius: 10px; padding: 11px 16px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; min-width: 180px; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
-    .btn-secondary {
-      background: #eef2f0;
-      color: var(--text);
-    }
-    .alert {
-      margin-top: 12px;
-      padding: 11px 13px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      display: none;
-    }
+    .btn-secondary { background: #eef2f0; color: var(--text); }
+    .alert { margin-top: 12px; padding: 11px 13px; border-radius: 10px; font-size: 0.9rem; display: none; }
     .alert.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
     .alert.err { display: block; background: var(--err-bg); color: var(--err-text); }
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .list { display: flex; flex-direction: column; gap: 8px; }
     .item {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -170,7 +122,7 @@
             </select>
           </div>
           <div>
-            <label for="kelasUnit">Kelas / Unit</label>
+            <label for="kelasUnit">Kelas / Unit / Jabatan</label>
             <select id="kelasUnit" name="kelasUnit" required></select>
           </div>
           <div>
@@ -222,6 +174,7 @@
   <script>
     const SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxBzjbUXAVZiSfyWB60zW8k4zmkPxjCWlcHekT2gh8ar5w5F-K2HDksiBIJujDHnNA3/exec";
     const STORAGE_KEY = "presensi_misnu03_lokal_v1";
+    const JABATAN_GURU_DEFAULT = ["Guru Kelas", "Guru Mapel", "Kepala Madrasah"];
 
     const tanggalEl = document.getElementById("tanggal");
     const peranEl = document.getElementById("peran");
@@ -236,7 +189,7 @@
     const masterStatus = document.getElementById("masterStatus");
     const riwayatLokalEl = document.getElementById("riwayatLokal");
 
-    let masterData = { siswa: {}, guru: [] };
+    let masterData = { siswa: {}, guruByJabatan: {}, guruSemua: [] };
 
     function pad(n) { return String(n).padStart(2, "0"); }
 
@@ -253,41 +206,51 @@
       alertBox.textContent = msg;
     }
 
+    function normalizeJabatan(rawJab) {
+      const s = String(rawJab || "").trim().toLowerCase();
+      if (s.includes("kepala")) return "Kepala Madrasah";
+      if (s.includes("mapel")) return "Guru Mapel";
+      if (s.includes("kelas")) return "Guru Kelas";
+      return String(rawJab || "").trim() || "Guru Kelas";
+    }
+
     function populateKelasUnit() {
       const peran = peranEl.value;
       kelasUnitEl.innerHTML = "";
 
       if (peran === "Siswa") {
         const kelasList = Object.keys(masterData.siswa || {});
-        if (kelasList.length === 0) {
-          kelasUnitEl.innerHTML = '<option value="Kelas 1">Kelas 1</option>';
-        } else {
-          kelasList.forEach((k) => {
-            const opt = document.createElement("option");
-            opt.value = k;
-            opt.textContent = k;
-            kelasUnitEl.appendChild(opt);
-          });
-        }
+        const list = kelasList.length ? kelasList : ["Kelas 1"];
+        list.forEach((k) => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = k;
+          kelasUnitEl.appendChild(opt);
+        });
       } else {
-        const opt = document.createElement("option");
-        opt.value = "Guru / Tendik";
-        opt.textContent = "Guru / Tendik";
-        kelasUnitEl.appendChild(opt);
+        const dariData = Object.keys(masterData.guruByJabatan || {});
+        const jabatanList = Array.from(new Set([...JABATAN_GURU_DEFAULT, ...dariData]));
+        jabatanList.forEach((j) => {
+          const opt = document.createElement("option");
+          opt.value = j;
+          opt.textContent = j;
+          kelasUnitEl.appendChild(opt);
+        });
       }
       populateNama();
     }
 
     function populateNama() {
       const peran = peranEl.value;
-      const kelas = kelasUnitEl.value;
+      const key = kelasUnitEl.value;
       namaEl.innerHTML = "";
 
       let daftar = [];
       if (peran === "Siswa") {
-        daftar = (masterData.siswa && masterData.siswa[kelas]) || [];
+        daftar = (masterData.siswa && masterData.siswa[key]) || [];
       } else {
-        daftar = masterData.guru || [];
+        const byJab = (masterData.guruByJabatan && masterData.guruByJabatan[key]) || [];
+        daftar = byJab.length ? byJab : (masterData.guruSemua || []);
       }
 
       if (daftar.length === 0) {
@@ -307,11 +270,8 @@
     }
 
     function getRiwayatLokal() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
     }
 
     function simpanRiwayatLokal(item) {
@@ -345,29 +305,30 @@
         const raw = await res.json();
 
         const siswaMap = {};
+        const guruByJabatan = {};
         const guruSet = new Set();
 
-        const addGuru = (val) => {
+        const addGuru = (val, jabatan) => {
           if (!val) return;
-          if (typeof val === "string") {
-            const n = val.trim();
-            if (n) guruSet.add(n);
-          } else if (typeof val === "object") {
-            const n = (val.nama || val.name || val.fullname || val.guru || "").trim();
-            if (n) guruSet.add(n);
-          }
+          const jab = normalizeJabatan(
+            jabatan || (typeof val === "object" ? (val.jabatan || val.kelas_unit || val.unit || val.kategori) : "")
+          );
+          const nama = typeof val === "string"
+            ? val.trim()
+            : String(val.nama || val.name || val.fullname || val.guru || "").trim();
+          if (!nama) return;
+          guruSet.add(nama);
+          if (!guruByJabatan[jab]) guruByJabatan[jab] = [];
+          if (!guruByJabatan[jab].includes(nama)) guruByJabatan[jab].push(nama);
         };
 
         const addSiswa = (kelas, val) => {
-          const k = (kelas || "Kelas").trim();
+          const k = String(kelas || "Kelas").trim();
           if (!siswaMap[k]) siswaMap[k] = [];
-          if (typeof val === "string") {
-            const n = val.trim();
-            if (n && !siswaMap[k].includes(n)) siswaMap[k].push(n);
-          } else if (typeof val === "object" && val) {
-            const n = (val.nama || val.name || "").trim();
-            if (n && !siswaMap[k].includes(n)) siswaMap[k].push(n);
-          }
+          const nama = typeof val === "string"
+            ? val.trim()
+            : String((val && (val.nama || val.name)) || "").trim();
+          if (nama && !siswaMap[k].includes(nama)) siswaMap[k].push(nama);
         };
 
         if (Array.isArray(raw)) {
@@ -376,17 +337,23 @@
             const peran = String(item.peran || item.kategori || item.role || item.jenis || "").toLowerCase();
             const nama = item.nama || item.name || "";
             const kelas = item.kelas || item.kelas_unit || item.unit || item.rombel || "";
-            if (peran.includes("guru") || peran.includes("tendik") || peran.includes("pegawai") || peran.includes("staff")) {
-              addGuru(nama);
+            const jab = item.jabatan || kelas;
+            if (peran.includes("guru") || peran.includes("tendik") || peran.includes("pegawai") || peran.includes("kepala")) {
+              addGuru(nama, jab);
             } else {
               addSiswa(kelas || "Umum", nama);
             }
           });
         } else if (raw && typeof raw === "object") {
-          ["guru", "guru_tendik", "guruTendik", "tendik", "pegawai", "staff", "ustadz"].forEach((key) => {
-            const arr = raw[key];
-            if (Array.isArray(arr)) arr.forEach(addGuru);
-            else if (arr && typeof arr === "object") Object.values(arr).flat().forEach(addGuru);
+          ["guru", "guru_tendik", "guruTendik", "tendik", "pegawai", "staff"].forEach((key) => {
+            const src = raw[key];
+            if (Array.isArray(src)) {
+              src.forEach((item) => addGuru(item));
+            } else if (src && typeof src === "object") {
+              Object.entries(src).forEach(([jab, list]) => {
+                if (Array.isArray(list)) list.forEach((item) => addGuru(item, jab));
+              });
+            }
           });
 
           const siswaSrc = raw.siswa || raw.murid || raw.peserta_didik;
@@ -399,12 +366,8 @@
           }
         }
 
-        masterData = {
-          siswa: siswaMap,
-          guru: Array.from(guruSet)
-        };
-
-        masterStatus.textContent = `Master aktif (${masterData.guru.length} guru)`;
+        masterData = { siswa: siswaMap, guruByJabatan, guruSemua: Array.from(guruSet) };
+        masterStatus.textContent = `Master aktif (${masterData.guruSemua.length} guru)`;
       } catch (err) {
         masterStatus.textContent = "Gagal memuat data-nama.json";
       }
