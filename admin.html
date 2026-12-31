@@ -8,7 +8,7 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 16px; background: #f4f7f5; color: #1f2937; }
     .box {
-      max-width: 1020px;
+      max-width: 1060px;
       margin: 0 auto;
       background: #fff;
       border-radius: 12px;
@@ -17,6 +17,7 @@
     }
     .login-box { max-width: 380px; margin: 40px auto; text-align: center; }
     h1 { margin: 0 0 14px; font-size: 1.25rem; color: #094b34; }
+    h2 { margin: 22px 0 10px; font-size: 1.05rem; color: #094b34; }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -37,8 +38,23 @@
       font-weight: 600;
       cursor: pointer;
     }
+    button:hover { opacity: 0.94; }
     button.secondary { background: #4b5563; }
+    button.outline {
+      background: #fff;
+      color: #094b34;
+      border: 1px solid #0f6b4a;
+    }
     button.danger { background: #b91c1c; }
+    .panel {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .note { font-size: 0.84rem; color: #4b5563; margin: 8px 0 0; }
+    .status-msg { font-size: 0.88rem; color: #166534; font-weight: 600; margin-top: 8px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td {
@@ -71,6 +87,21 @@
   <div id="adminView" class="box" style="display:none;">
     <h1>Rekap Presensi Digital</h1>
 
+    <!-- Panel Upload & Template Master Nama -->
+    <div class="panel">
+      <h2 style="margin-top:0;">Master Data Siswa &amp; Guru (CSV)</h2>
+      <div class="toolbar" style="margin-bottom:0;">
+        <button type="button" id="btnTemplate" class="outline">Download Template CSV</button>
+        <input type="file" id="fileMasterCsv" accept=".csv,text/csv" />
+        <button type="button" id="btnExportMaster" class="secondary">Export data-nama.json (untuk GitHub)</button>
+      </div>
+      <div id="masterStatus" class="status-msg"></div>
+      <p class="note">
+        Kolom wajib: <code>kategori</code> (<code>siswa</code>/<code>guru</code>), <code>kelas_unit</code> (siswa: <code>Kelas 1</code>–<code>Kelas 6</code>; guru: <code>Guru Kelas 1</code>–<code>Guru Kelas 6</code> atau <code>Guru Mapel</code>), <code>nama</code>.
+        Untuk memunculkan nama di HP semua wali murid/guru, unggah <code>data-nama.json</code> hasil export ke folder yang sama dengan <code>index.html</code> di GitHub.
+      </p>
+    </div>
+
     <div class="toolbar">
       <input type="date" id="filterTanggal" />
       <select id="filterKategori">
@@ -79,18 +110,24 @@
         <option value="siswa">Siswa</option>
       </select>
       <select id="filterKelas">
-        <option value="semua">Semua Kelas / Unit</option>
+        <option value="semua">Semua Kelas / Tugas</option>
         <option value="Kelas 1">Kelas 1</option>
         <option value="Kelas 2">Kelas 2</option>
         <option value="Kelas 3">Kelas 3</option>
         <option value="Kelas 4">Kelas 4</option>
         <option value="Kelas 5">Kelas 5</option>
         <option value="Kelas 6">Kelas 6</option>
+        <option value="Guru Kelas 1">Guru Kelas 1</option>
+        <option value="Guru Kelas 2">Guru Kelas 2</option>
+        <option value="Guru Kelas 3">Guru Kelas 3</option>
+        <option value="Guru Kelas 4">Guru Kelas 4</option>
+        <option value="Guru Kelas 5">Guru Kelas 5</option>
+        <option value="Guru Kelas 6">Guru Kelas 6</option>
         <option value="Guru Mapel">Guru Mapel</option>
       </select>
       <input type="text" id="cariNama" placeholder="Cari nama..." />
       <button id="btnExport">Export CSV (Excel)</button>
-      <button id="btnHapus" class="danger secondary">Hapus Semua Data</button>
+      <button id="btnHapus" class="danger">Hapus Semua Data</button>
     </div>
 
     <div class="table-wrap">
@@ -101,7 +138,7 @@
             <th>Tanggal</th>
             <th>Kategori</th>
             <th>Nama</th>
-            <th>Kelas / Unit</th>
+            <th>Kelas / Tugas</th>
             <th>Jam Datang</th>
             <th>Jam Pulang</th>
             <th>Status</th>
@@ -116,12 +153,162 @@
   <script>
     const ADMIN_PASS = 'minu03';
     const STORAGE_KEY = 'presensi_madrasah_data_v1';
+    const MASTER_KEY = 'presensi_madrasah_master_nama_v1';
+
+    const KELAS_SISWA = ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'];
+    const TUGAS_GURU = [
+      'Guru Kelas 1',
+      'Guru Kelas 2',
+      'Guru Kelas 3',
+      'Guru Kelas 4',
+      'Guru Kelas 5',
+      'Guru Kelas 6',
+      'Guru Mapel'
+    ];
+
+    function buatMasterKosong() {
+      const siswa = {};
+      KELAS_SISWA.forEach((k) => { siswa[k] = []; });
+      const guru = {};
+      TUGAS_GURU.forEach((k) => { guru[k] = []; });
+      return { siswa, guru };
+    }
+
+    function muatMaster() {
+      const base = buatMasterKosong();
+      try {
+        const saved = JSON.parse(localStorage.getItem(MASTER_KEY) || 'null');
+        if (!saved) return base;
+        KELAS_SISWA.forEach((k) => {
+          base.siswa[k] = Array.isArray(saved.siswa?.[k]) ? saved.siswa[k] : [];
+        });
+        TUGAS_GURU.forEach((k) => {
+          base.guru[k] = Array.isArray(saved.guru?.[k]) ? saved.guru[k] : [];
+        });
+      } catch (_) {}
+      return base;
+    }
+
+    function parseCsvLine(line, delimiter) {
+      const out = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          out.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    document.getElementById('btnTemplate').addEventListener('click', () => {
+      const template = [
+        'kategori,kelas_unit,nama',
+        'siswa,Kelas 1,Contoh Siswa 1',
+        'siswa,Kelas 2,Contoh Siswa 2',
+        'guru,Guru Kelas 1,Contoh Guru Kelas 1',
+        'guru,Guru Mapel,Contoh Guru Mapel'
+      ].join('\n');
+
+      const blob = new Blob([template], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'template-master-nama.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('fileMasterCsv').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '').replace(/^\uFEFF/, '');
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length < 2) {
+          document.getElementById('masterStatus').textContent = 'File CSV kosong atau tidak ada data.';
+          return;
+        }
+
+        const delimiter = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+        const header = parseCsvLine(lines[0], delimiter).map((h) => h.toLowerCase());
+        const idxKat = header.indexOf('kategori');
+        const idxKelas = header.indexOf('kelas_unit');
+        const idxNama = header.indexOf('nama');
+
+        if (idxKat === -1 || idxKelas === -1 || idxNama === -1) {
+          document.getElementById('masterStatus').textContent =
+            'Header harus: kategori,kelas_unit,nama';
+          return;
+        }
+
+        const master = buatMasterKosong();
+        let jumlahMasuk = 0;
+
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i], delimiter);
+          const kat = (cols[idxKat] || '').toLowerCase();
+          const kelas = cols[idxKelas] || '';
+          const nama = cols[idxNama] || '';
+
+          if (!nama) continue;
+          if (kat === 'siswa' && master.siswa[kelas]) {
+            if (!master.siswa[kelas].includes(nama)) {
+              master.siswa[kelas].push(nama);
+              jumlahMasuk++;
+            }
+          } else if (kat === 'guru' && master.guru[kelas]) {
+            if (!master.guru[kelas].includes(nama)) {
+              master.guru[kelas].push(nama);
+              jumlahMasuk++;
+            }
+          }
+        }
+
+        localStorage.setItem(MASTER_KEY, JSON.stringify(master));
+        document.getElementById('masterStatus').textContent =
+          `Berhasil memuat ${jumlahMasuk} nama ke perangkat ini. Klik "Export data-nama.json" untuk di-upload ke GitHub.`;
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btnExportMaster').addEventListener('click', () => {
+      const master = muatMaster();
+      const blob = new Blob([JSON.stringify(master, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data-nama.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 
     document.getElementById('btnLogin').addEventListener('click', () => {
       const val = document.getElementById('passInput').value;
       if (val === ADMIN_PASS) {
         document.getElementById('loginView').style.display = 'none';
         document.getElementById('adminView').style.display = 'block';
+        const master = muatMaster();
+        const totalSiswa = Object.values(master.siswa).reduce((a, b) => a + b.length, 0);
+        const totalGuru = Object.values(master.guru).reduce((a, b) => a + b.length, 0);
+        if (totalSiswa || totalGuru) {
+          document.getElementById('masterStatus').textContent =
+            `Master aktif di perangkat ini: ${totalSiswa} siswa, ${totalGuru} guru.`;
+        }
         renderTabel();
       } else {
         document.getElementById('loginErr').style.display = 'block';
@@ -177,7 +364,7 @@
 
     document.getElementById('btnExport').addEventListener('click', () => {
       const rows = getFilteredData();
-      const header = ['No','Tanggal','Kategori','Nama','Kelas/Unit','Jam Datang','Jam Pulang','Status','Keterangan'];
+      const header = ['No','Tanggal','Kategori','Nama','Kelas/Tugas','Jam Datang','Jam Pulang','Status','Keterangan'];
       const lines = [header.join(',')];
 
       rows.forEach((r, i) => {
@@ -192,25 +379,4 @@
           kategori === 'guru' ? (r.jamPulang || '-') : '-',
           r.status || '-',
           r.keterangan || '-'
-        ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
-        lines.push(vals.join(','));
-      });
-
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `rekap-presensi-${new Date().toISOString().slice(0,10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById('btnHapus').addEventListener('click', () => {
-      if (confirm('Yakin ingin menghapus seluruh data presensi di browser ini?')) {
-        localStorage.removeItem(STORAGE_KEY);
-        renderTabel();
-      }
-    });
-  </script>
-</body>
-</html>
+        ].map((v
