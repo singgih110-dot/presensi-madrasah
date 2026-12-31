@@ -95,7 +95,7 @@
 <body>
   <div class="card">
     <h1>Presensi Harian Madrasah</h1>
-    <p class="sub">MIS NU 03 Situwangi — Guru (format EMIS GTK) &amp; Siswa</p>
+    <p class="sub">MIS NU 03 Situwangi — Presensi Guru &amp; Siswa</p>
 
     <form id="formPresensi">
       <div class="field">
@@ -104,10 +104,10 @@
       </div>
 
       <div class="field">
-        <label for="peran">Peran</label>
-        <select id="peran" required>
-          <option value="siswa">Siswa (Simpel)</option>
-          <option value="guru">Guru (Jam Datang &amp; Pulang)</option>
+        <label for="kategori">Kategori</label>
+        <select id="kategori" required>
+          <option value="siswa">Siswa</option>
+          <option value="guru">Guru</option>
         </select>
       </div>
 
@@ -185,9 +185,10 @@
       selMenit.value = defaultMenit;
     }
 
+    const kategoriEl = document.getElementById('kategori');
+
     function toggleWaktuGuru() {
-      const peran = document.getElementById('peran').value;
-      const isGuru = peran === 'guru';
+      const isGuru = kategoriEl.value === 'guru';
       const blok = document.getElementById('blokWaktuGuru');
       blok.style.display = isGuru ? 'block' : 'none';
 
@@ -196,7 +197,6 @@
       });
     }
 
-    // Set tanggal hari ini (WIB/lokal)
     const today = new Date();
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -206,15 +206,14 @@
     isiDropdownWaktu('jamDatang', 'menitDatang', '07', '00');
     isiDropdownWaktu('jamPulang', 'menitPulang', '14', '00');
 
-    const peranEl = document.getElementById('peran');
-    peranEl.addEventListener('change', toggleWaktuGuru);
+    kategoriEl.addEventListener('change', toggleWaktuGuru);
     toggleWaktuGuru();
 
     document.getElementById('formPresensi').addEventListener('submit', function (e) {
       e.preventDefault();
 
-      const peran = peranEl.value;
-      const isGuru = peran === 'guru';
+      const kategori = kategoriEl.value;
+      const isGuru = kategori === 'guru';
 
       const jamDatang = isGuru
         ? `${document.getElementById('jamDatang').value}:${document.getElementById('menitDatang').value}`
@@ -227,7 +226,7 @@
       const record = {
         id: Date.now(),
         tanggal: document.getElementById('tanggal').value,
-        peran,
+        peran: kategori,
         nama: document.getElementById('nama').value.trim(),
         kelasUnit: document.getElementById('kelasUnit').value.trim(),
         jamDatang,
