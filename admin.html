@@ -96,7 +96,7 @@
       </div>
       <div id="masterStatus" class="status-msg"></div>
       <p class="note">
-        Kolom wajib: <code>kategori</code> (<code>siswa</code>/<code>guru</code>), <code>kelas_unit</code> (siswa: <code>Kelas 1</code>–<code>Kelas 6</code>; guru: <code>Guru Kelas 1</code>–<code>Guru Kelas 6</code> atau <code>Guru Mapel</code>), <code>nama</code>.
+        Kolom wajib: <code>kategori</code> (<code>siswa</code>/<code>guru</code>), <code>kelas_unit</code> (siswa: <code>Kelas 1</code>–<code>Kelas 6</code>; guru: <code>Kepala Madrasah</code>, <code>Guru Kelas 1</code>–<code>Guru Kelas 6</code>, atau <code>Guru Mapel</code>), <code>nama</code>.
         Untuk memunculkan nama di HP semua wali murid/guru, unggah <code>data-nama.json</code> hasil export ke folder yang sama dengan <code>index.html</code> di GitHub.
       </p>
     </div>
@@ -116,6 +116,7 @@
         <option value="Kelas 4">Kelas 4</option>
         <option value="Kelas 5">Kelas 5</option>
         <option value="Kelas 6">Kelas 6</option>
+        <option value="Kepala Madrasah">Kepala Madrasah</option>
         <option value="Guru Kelas 1">Guru Kelas 1</option>
         <option value="Guru Kelas 2">Guru Kelas 2</option>
         <option value="Guru Kelas 3">Guru Kelas 3</option>
@@ -156,6 +157,7 @@
 
     const KELAS_SISWA = ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'];
     const TUGAS_GURU = [
+      'Kepala Madrasah',
       'Guru Kelas 1',
       'Guru Kelas 2',
       'Guru Kelas 3',
@@ -230,6 +232,7 @@
         'kategori;kelas_unit;nama',
         'siswa;Kelas 1;Contoh Siswa 1',
         'siswa;Kelas 2;Contoh Siswa 2',
+        'guru;Kepala Madrasah;Contoh Kepala Madrasah',
         'guru;Guru Kelas 1;Contoh Guru Kelas 1',
         'guru;Guru Mapel;Contoh Guru Mapel'
       ].join('\r\n');
