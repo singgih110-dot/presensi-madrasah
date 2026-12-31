@@ -80,14 +80,13 @@
     <div style="margin-bottom: 10px;">
       <input type="password" id="passInput" placeholder="Masukkan password admin" style="width:100%;" />
     </div>
-    <button id="btnLogin" style="width:100%;">Masuk</button>
+    <button type="button" id="btnLogin" style="width:100%;">Masuk</button>
     <p id="loginErr" style="color:#b91c1c; font-size:0.85rem; display:none;">Password salah.</p>
   </div>
 
   <div id="adminView" class="box" style="display:none;">
     <h1>Rekap Presensi Digital</h1>
 
-    <!-- Panel Upload & Template Master Nama -->
     <div class="panel">
       <h2 style="margin-top:0;">Master Data Siswa &amp; Guru (CSV)</h2>
       <div class="toolbar" style="margin-bottom:0;">
@@ -126,8 +125,8 @@
         <option value="Guru Mapel">Guru Mapel</option>
       </select>
       <input type="text" id="cariNama" placeholder="Cari nama..." />
-      <button id="btnExport">Export CSV (Excel)</button>
-      <button id="btnHapus" class="danger">Hapus Semua Data</button>
+      <button type="button" id="btnExport">Export CSV (Excel)</button>
+      <button type="button" id="btnHapus" class="danger">Hapus Semua Data</button>
     </div>
 
     <div class="table-wrap">
@@ -180,10 +179,10 @@
         const saved = JSON.parse(localStorage.getItem(MASTER_KEY) || 'null');
         if (!saved) return base;
         KELAS_SISWA.forEach((k) => {
-          base.siswa[k] = Array.isArray(saved.siswa?.[k]) ? saved.siswa[k] : [];
+          base.siswa[k] = Array.isArray(saved.siswa && saved.siswa[k]) ? saved.siswa[k] : [];
         });
         TUGAS_GURU.forEach((k) => {
-          base.guru[k] = Array.isArray(saved.guru?.[k]) ? saved.guru[k] : [];
+          base.guru[k] = Array.isArray(saved.guru && saved.guru[k]) ? saved.guru[k] : [];
         });
       } catch (_) {}
       return base;
@@ -213,6 +212,18 @@
       return out;
     }
 
+    function unduhFile(konten, namaFile, mimeType) {
+      const blob = new Blob([konten], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = namaFile;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
     document.getElementById('btnTemplate').addEventListener('click', () => {
       const template = [
         'kategori,kelas_unit,nama',
@@ -221,18 +232,11 @@
         'guru,Guru Kelas 1,Contoh Guru Kelas 1',
         'guru,Guru Mapel,Contoh Guru Mapel'
       ].join('\n');
-
-      const blob = new Blob([template], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'template-master-nama.csv';
-      a.click();
-      URL.revokeObjectURL(url);
+      unduhFile(template, 'template-master-nama.csv', 'text/csv;charset=utf-8;');
     });
 
     document.getElementById('fileMasterCsv').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
 
       const reader = new FileReader();
@@ -251,8 +255,7 @@
         const idxNama = header.indexOf('nama');
 
         if (idxKat === -1 || idxKelas === -1 || idxNama === -1) {
-          document.getElementById('masterStatus').textContent =
-            'Header harus: kategori,kelas_unit,nama';
+          document.getElementById('masterStatus').textContent = 'Header harus: kategori,kelas_unit,nama';
           return;
         }
 
@@ -288,20 +291,17 @@
 
     document.getElementById('btnExportMaster').addEventListener('click', () => {
       const master = muatMaster();
-      const blob = new Blob([JSON.stringify(master, null, 2)], { type: 'application/json;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'data-nama.json';
-      a.click();
-      URL.revokeObjectURL(url);
+      unduhFile(JSON.stringify(master, null, 2), 'data-nama.json', 'application/json;charset=utf-8;');
     });
 
-    document.getElementById('btnLogin').addEventListener('click', () => {
-      const val = document.getElementById('passInput').value;
+    function prosesLogin() {
+      const val = document.getElementById('passInput').value.trim();
+      const err = document.getElementById('loginErr');
       if (val === ADMIN_PASS) {
+        err.style.display = 'none';
         document.getElementById('loginView').style.display = 'none';
         document.getElementById('adminView').style.display = 'block';
+
         const master = muatMaster();
         const totalSiswa = Object.values(master.siswa).reduce((a, b) => a + b.length, 0);
         const totalGuru = Object.values(master.guru).reduce((a, b) => a + b.length, 0);
@@ -311,12 +311,23 @@
         }
         renderTabel();
       } else {
-        document.getElementById('loginErr').style.display = 'block';
+        err.style.display = 'block';
       }
+    }
+
+    document.getElementById('btnLogin').addEventListener('click', prosesLogin);
+    document.getElementById('passInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') prosesLogin();
     });
 
     function getFilteredData() {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      let raw = [];
+      try {
+        raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch (_) {
+        raw = [];
+      }
+
       const tgl = document.getElementById('filterTanggal').value;
       const kategori = document.getElementById('filterKategori').value;
       const kelas = document.getElementById('filterKelas').value;
@@ -364,7 +375,7 @@
 
     document.getElementById('btnExport').addEventListener('click', () => {
       const rows = getFilteredData();
-      const header = ['No','Tanggal','Kategori','Nama','Kelas/Tugas','Jam Datang','Jam Pulang','Status','Keterangan'];
+      const header = ['No', 'Tanggal', 'Kategori', 'Nama', 'Kelas/Tugas', 'Jam Datang', 'Jam Pulang', 'Status', 'Keterangan'];
       const lines = [header.join(',')];
 
       rows.forEach((r, i) => {
@@ -379,4 +390,20 @@
           kategori === 'guru' ? (r.jamPulang || '-') : '-',
           r.status || '-',
           r.keterangan || '-'
-        ].map((v
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(vals.join(','));
+      });
+
+      const tglFile = new Date().toISOString().slice(0, 10);
+      unduhFile(lines.join('\n'), `rekap-presensi-${tglFile}.csv`, 'text/csv;charset=utf-8;');
+    });
+
+    document.getElementById('btnHapus').addEventListener('click', () => {
+      if (confirm('Yakin ingin menghapus seluruh data presensi di browser ini?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderTabel();
+      }
+    });
+  </script>
+</body>
+</html>
