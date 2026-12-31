@@ -112,21 +112,14 @@
       </div>
 
       <div class="field">
-        <label for="nama">Nama Lengkap</label>
-        <input type="text" id="nama" placeholder="Contoh: Ahmad Fauzi" required />
+        <label id="labelKelasUnit" for="kelasUnit">Kelas</label>
+        <select id="kelasUnit" required></select>
       </div>
 
       <div class="field">
-        <label for="kelasUnit">Kelas / Unit</label>
-        <select id="kelasUnit" required>
-          <option value="">-- Pilih Kelas / Unit --</option>
-          <option value="Kelas 1">Kelas 1</option>
-          <option value="Kelas 2">Kelas 2</option>
-          <option value="Kelas 3">Kelas 3</option>
-          <option value="Kelas 4">Kelas 4</option>
-          <option value="Kelas 5">Kelas 5</option>
-          <option value="Kelas 6">Kelas 6</option>
-          <option value="Guru Mapel">Guru Mapel</option>
+        <label for="nama">Nama Lengkap</label>
+        <select id="nama" required>
+          <option value="">-- Pilih Nama --</option>
         </select>
       </div>
 
@@ -169,12 +162,49 @@
     </form>
 
     <div class="footer-note">
-      Data tersimpan di perangkat ini. Rekap admin: <code>admin.html</code>
+      Daftar nama bersumber dari <code>data-nama.json</code>. Rekap admin: <code>admin.html</code>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = 'presensi_madrasah_data_v1';
+
+    const KELAS_SISWA = ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'];
+    const TUGAS_GURU = [
+      'Guru Kelas 1',
+      'Guru Kelas 2',
+      'Guru Kelas 3',
+      'Guru Kelas 4',
+      'Guru Kelas 5',
+      'Guru Kelas 6',
+      'Guru Mapel'
+    ];
+
+    // Cadangan bila data-nama.json belum di-upload ke GitHub
+    let DATA_NAMA = {
+      siswa: {
+        'Kelas 1': ['Contoh Siswa 1A', 'Contoh Siswa 1B'],
+        'Kelas 2': [],
+        'Kelas 3': [],
+        'Kelas 4': [],
+        'Kelas 5': [],
+        'Kelas 6': []
+      },
+      guru: {
+        'Guru Kelas 1': [],
+        'Guru Kelas 2': [],
+        'Guru Kelas 3': [],
+        'Guru Kelas 4': [],
+        'Guru Kelas 5': [],
+        'Guru Kelas 6': [],
+        'Guru Mapel': ['Contoh Guru Mapel']
+      }
+    };
+
+    const kategoriEl = document.getElementById('kategori');
+    const labelKelasUnitEl = document.getElementById('labelKelasUnit');
+    const kelasUnitEl = document.getElementById('kelasUnit');
+    const namaEl = document.getElementById('nama');
 
     function isiDropdownWaktu(idJam, idMenit, defaultJam, defaultMenit) {
       const selJam = document.getElementById(idJam);
@@ -194,23 +224,49 @@
       selMenit.value = defaultMenit;
     }
 
-    const kategoriEl = document.getElementById('kategori');
-    const kelasUnitEl = document.getElementById('kelasUnit');
-
     function toggleWaktuGuru() {
       const isGuru = kategoriEl.value === 'guru';
-      const blok = document.getElementById('blokWaktuGuru');
-      blok.style.display = isGuru ? 'block' : 'none';
+      document.getElementById('blokWaktuGuru').style.display = isGuru ? 'block' : 'none';
+      labelKelasUnitEl.textContent = isGuru ? 'Tugas Guru' : 'Kelas';
 
       ['jamDatang', 'menitDatang', 'jamPulang', 'menitPulang'].forEach((id) => {
         document.getElementById(id).required = isGuru;
       });
+    }
 
-      // Otomatis arahkan pilihan default yang paling pas
-      if (isGuru && kelasUnitEl.value === '') {
-        kelasUnitEl.value = 'Guru Mapel';
-      } else if (!isGuru && kelasUnitEl.value === 'Guru Mapel') {
-        kelasUnitEl.value = 'Kelas 1';
+    function perbaruiOpsiKelas() {
+      const isGuru = kategoriEl.value === 'guru';
+      const daftar = isGuru ? TUGAS_GURU : KELAS_SISWA;
+
+      kelasUnitEl.innerHTML = '<option value="">-- Pilih --</option>';
+      daftar.forEach((item) => kelasUnitEl.add(new Option(item, item)));
+      kelasUnitEl.value = daftar[0] || '';
+      perbaruiOpsiNama();
+    }
+
+    function perbaruiOpsiNama() {
+      const kategori = kategoriEl.value;
+      const kelas = kelasUnitEl.value;
+      namaEl.innerHTML = '<option value="">-- Pilih Nama --</option>';
+
+      const daftarNama = (DATA_NAMA[kategori] && DATA_NAMA[kategori][kelas]) || [];
+      daftarNama.forEach((n) => namaEl.add(new Option(n, n)));
+    }
+
+    async function muatDataNamaDariRepo() {
+      try {
+        const res = await fetch('./data-nama.json?v=' + Date.now());
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json && typeof json === 'object') {
+          DATA_NAMA = {
+            siswa: { ...DATA_NAMA.siswa, ...(json.siswa || {}) },
+            guru: { ...DATA_NAMA.guru, ...(json.guru || {}) }
+          };
+          perbaruiOpsiNama();
+        }
+      } catch (_) {
+        // Tetap pakai DATA_NAMA cadangan jika file belum tersedia
       }
     }
 
@@ -223,8 +279,15 @@
     isiDropdownWaktu('jamDatang', 'menitDatang', '07', '00');
     isiDropdownWaktu('jamPulang', 'menitPulang', '14', '00');
 
-    kategoriEl.addEventListener('change', toggleWaktuGuru);
+    kategoriEl.addEventListener('change', () => {
+      toggleWaktuGuru();
+      perbaruiOpsiKelas();
+    });
+    kelasUnitEl.addEventListener('change', perbaruiOpsiNama);
+
     toggleWaktuGuru();
+    perbaruiOpsiKelas();
+    muatDataNamaDariRepo();
 
     document.getElementById('formPresensi').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -244,7 +307,7 @@
         id: Date.now(),
         tanggal: document.getElementById('tanggal').value,
         peran: kategori,
-        nama: document.getElementById('nama').value.trim(),
+        nama: namaEl.value,
         kelasUnit: kelasUnitEl.value,
         jamDatang,
         jamPulang,
@@ -259,10 +322,10 @@
       const notif = document.getElementById('notif');
       notif.className = 'msg ok';
       notif.textContent = isGuru
-        ? `Presensi ${record.nama} tersimpan (${jamDatang} – ${jamPulang}).`
-        : `Presensi ${record.nama} tersimpan.`;
+        ? `Presensi ${record.nama} (${record.kelasUnit}) tersimpan (${jamDatang} – ${jamPulang}).`
+        : `Presensi ${record.nama} (${record.kelasUnit}) tersimpan.`;
 
-      document.getElementById('nama').value = '';
+      namaEl.value = '';
       document.getElementById('keterangan').value = '';
     });
   </script>
