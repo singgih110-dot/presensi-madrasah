@@ -340,33 +340,71 @@
 
     async function loadMasterData() {
       try {
-        const res = await fetch("./data-nama.json", { cache: "no-store" });
+        const res = await fetch(`./data-nama.json?v=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const raw = await res.json();
 
+        const siswaMap = {};
+        const guruSet = new Set();
+
+        const addGuru = (val) => {
+          if (!val) return;
+          if (typeof val === "string") {
+            const n = val.trim();
+            if (n) guruSet.add(n);
+          } else if (typeof val === "object") {
+            const n = (val.nama || val.name || val.fullname || val.guru || "").trim();
+            if (n) guruSet.add(n);
+          }
+        };
+
+        const addSiswa = (kelas, val) => {
+          const k = (kelas || "Kelas").trim();
+          if (!siswaMap[k]) siswaMap[k] = [];
+          if (typeof val === "string") {
+            const n = val.trim();
+            if (n && !siswaMap[k].includes(n)) siswaMap[k].push(n);
+          } else if (typeof val === "object" && val) {
+            const n = (val.nama || val.name || "").trim();
+            if (n && !siswaMap[k].includes(n)) siswaMap[k].push(n);
+          }
+        };
+
         if (Array.isArray(raw)) {
-          const siswaMap = {};
-          const guruList = [];
           raw.forEach((item) => {
-            const peran = (item.peran || item.kategori || "").toLowerCase();
+            if (!item) return;
+            const peran = String(item.peran || item.kategori || item.role || item.jenis || "").toLowerCase();
             const nama = item.nama || item.name || "";
-            const kelas = item.kelas || item.kelas_unit || item.unit || "Umum";
-            if (!nama) return;
-            if (peran.includes("guru") || peran.includes("tendik")) {
-              guruList.push(nama);
+            const kelas = item.kelas || item.kelas_unit || item.unit || item.rombel || "";
+            if (peran.includes("guru") || peran.includes("tendik") || peran.includes("pegawai") || peran.includes("staff")) {
+              addGuru(nama);
             } else {
-              if (!siswaMap[kelas]) siswaMap[kelas] = [];
-              siswaMap[kelas].push(nama);
+              addSiswa(kelas || "Umum", nama);
             }
           });
-          masterData = { siswa: siswaMap, guru: guruList };
-        } else {
-          masterData = {
-            siswa: raw.siswa || {},
-            guru: raw.guru || []
-          };
+        } else if (raw && typeof raw === "object") {
+          ["guru", "guru_tendik", "guruTendik", "tendik", "pegawai", "staff", "ustadz"].forEach((key) => {
+            const arr = raw[key];
+            if (Array.isArray(arr)) arr.forEach(addGuru);
+            else if (arr && typeof arr === "object") Object.values(arr).flat().forEach(addGuru);
+          });
+
+          const siswaSrc = raw.siswa || raw.murid || raw.peserta_didik;
+          if (Array.isArray(siswaSrc)) {
+            siswaSrc.forEach((s) => addSiswa(s.kelas || s.kelas_unit || "Umum", s));
+          } else if (siswaSrc && typeof siswaSrc === "object") {
+            Object.entries(siswaSrc).forEach(([kelas, list]) => {
+              if (Array.isArray(list)) list.forEach((s) => addSiswa(kelas, s));
+            });
+          }
         }
-        masterStatus.textContent = "Master data aktif";
+
+        masterData = {
+          siswa: siswaMap,
+          guru: Array.from(guruSet)
+        };
+
+        masterStatus.textContent = `Master aktif (${masterData.guru.length} guru)`;
       } catch (err) {
         masterStatus.textContent = "Gagal memuat data-nama.json";
       }
