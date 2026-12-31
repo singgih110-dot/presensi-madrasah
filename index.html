@@ -118,7 +118,16 @@
 
       <div class="field">
         <label for="kelasUnit">Kelas / Unit</label>
-        <input type="text" id="kelasUnit" placeholder="Contoh: Kelas 1 / Guru Mapel" required />
+        <select id="kelasUnit" required>
+          <option value="">-- Pilih Kelas / Unit --</option>
+          <option value="Kelas 1">Kelas 1</option>
+          <option value="Kelas 2">Kelas 2</option>
+          <option value="Kelas 3">Kelas 3</option>
+          <option value="Kelas 4">Kelas 4</option>
+          <option value="Kelas 5">Kelas 5</option>
+          <option value="Kelas 6">Kelas 6</option>
+          <option value="Guru Mapel">Guru Mapel</option>
+        </select>
       </div>
 
       <!-- Blok khusus Guru -->
@@ -186,6 +195,7 @@
     }
 
     const kategoriEl = document.getElementById('kategori');
+    const kelasUnitEl = document.getElementById('kelasUnit');
 
     function toggleWaktuGuru() {
       const isGuru = kategoriEl.value === 'guru';
@@ -195,6 +205,13 @@
       ['jamDatang', 'menitDatang', 'jamPulang', 'menitPulang'].forEach((id) => {
         document.getElementById(id).required = isGuru;
       });
+
+      // Otomatis arahkan pilihan default yang paling pas
+      if (isGuru && kelasUnitEl.value === '') {
+        kelasUnitEl.value = 'Guru Mapel';
+      } else if (!isGuru && kelasUnitEl.value === 'Guru Mapel') {
+        kelasUnitEl.value = 'Kelas 1';
+      }
     }
 
     const today = new Date();
@@ -228,7 +245,7 @@
         tanggal: document.getElementById('tanggal').value,
         peran: kategori,
         nama: document.getElementById('nama').value.trim(),
-        kelasUnit: document.getElementById('kelasUnit').value.trim(),
+        kelasUnit: kelasUnitEl.value,
         jamDatang,
         jamPulang,
         status: document.getElementById('status').value,
