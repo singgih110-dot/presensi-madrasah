@@ -3,174 +3,196 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Presensi Digital MIS NU 03 Situwangi</title>
+  <title>Presensi Digital — MIS NU 03 Situwangi</title>
   <style>
-    :root {
-      --bg: #f4f7f5;
-      --card: #ffffff;
-      --primary: #0f6b4a;
-      --primary-dark: #094b34;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #d1d5db;
-    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       padding: 16px;
-      background: var(--bg);
-      color: var(--text);
+      background: #f4f7f5;
+      color: #1f2937;
     }
     .card {
-      max-width: 560px;
-      margin: 0 auto;
-      background: var(--card);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
-      border-top: 5px solid var(--primary);
+      max-width: 540px;
+      margin: 20px auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
     }
-    h1 { margin: 0 0 4px; font-size: 1.25rem; color: var(--primary-dark); }
-    p.sub { margin: 0 0 18px; font-size: 0.9rem; color: var(--muted); }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #094b34;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: #4b5563;
+    }
+    .admin-link {
+      font-size: 0.84rem;
+      color: #0f6b4a;
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 6px 10px;
+      border: 1px solid #0f6b4a;
+      border-radius: 8px;
+    }
+    .admin-link:hover { background: #ecfdf5; }
     .field { margin-bottom: 14px; }
-    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
-    input, select {
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+    select, input, textarea, button {
       width: 100%;
       padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
       font-size: 0.95rem;
       background: #fff;
+      color: #111827;
     }
-    .waktu-box {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .waktu-box-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-      margin-bottom: 10px;
-    }
-    .waktu-row {
+    textarea { min-height: 76px; resize: vertical; }
+    .grid-2 {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
-    .waktu-row:last-child { margin-bottom: 0; }
-    .sep { font-weight: 700; text-align: center; }
-    button {
-      width: 100%;
-      padding: 12px;
-      border: 0;
-      border-radius: 8px;
-      background: var(--primary);
+    button[type="submit"] {
+      background: #0f6b4a;
       color: #fff;
-      font-size: 1rem;
-      font-weight: 600;
+      border: 0;
+      font-weight: 700;
       cursor: pointer;
+      margin-top: 4px;
     }
-    button:hover { background: var(--primary-dark); }
+    button[type="submit"]:hover { opacity: 0.95; }
     .msg {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 9px;
       font-size: 0.9rem;
       display: none;
     }
-    .msg.ok { display: block; background: #dcfce7; color: #166534; }
-    .footer-note {
-      margin-top: 14px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-align: center;
+    .msg.ok {
+      display: block;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .msg.err {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .info-nama {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: #4b5563;
+    }
+    @media (max-width: 480px) {
+      .grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Presensi Harian Madrasah</h1>
-    <p class="sub">MIS NU 03 Situwangi — Presensi Guru &amp; Siswa</p>
+    <div class="head">
+      <div>
+        <h1>Presensi Digital</h1>
+        <p class="sub">MIS NU 03 Situwangi</p>
+      </div>
+      <a class="admin-link" href="admin.html">Admin</a>
+    </div>
 
     <form id="formPresensi">
       <div class="field">
-        <label for="tanggal">Tanggal</label>
-        <input type="date" id="tanggal" required />
-      </div>
-
-      <div class="field">
-        <label for="kategori">Kategori</label>
-        <select id="kategori" required>
+        <label for="peran">Kategori</label>
+        <select id="peran" required>
+          <option value="">-- Pilih Kategori --</option>
           <option value="siswa">Siswa</option>
           <option value="guru">Guru</option>
         </select>
       </div>
 
       <div class="field">
-        <label id="labelKelasUnit" for="kelasUnit">Kelas</label>
-        <select id="kelasUnit" required></select>
-      </div>
-
-      <div class="field">
-        <label for="nama">Nama Lengkap</label>
-        <select id="nama" required>
-          <option value="">-- Pilih Nama --</option>
+        <label id="labelKelasUnit" for="kelasUnit">Kelas / Tugas</label>
+        <select id="kelasUnit" required disabled>
+          <option value="">-- Pilih Kategori Dulu --</option>
         </select>
       </div>
 
-      <!-- Blok khusus Guru -->
-      <div id="blokWaktuGuru" class="waktu-box" style="display: none;">
-        <div class="waktu-box-title">Waktu Kehadiran Guru (EMIS GTK)</div>
+      <div class="field">
+        <label for="namaSelect">Nama Lengkap</label>
+        <select id="namaSelect" disabled>
+          <option value="">-- Pilih Kelas / Tugas Dulu --</option>
+        </select>
+        <input
+          type="text"
+          id="namaManual"
+          placeholder="Ketik nama lengkap manual..."
+          style="display:none; margin-top:8px;"
+        />
+        <div id="infoNama" class="info-nama">Memuat master nama...</div>
+      </div>
 
-        <label>Jam Datang (Pagi)</label>
-        <div class="waktu-row">
-          <select id="jamDatang" aria-label="Jam Datang"></select>
-          <span class="sep">:</span>
-          <select id="menitDatang" aria-label="Menit Datang"></select>
+      <div class="field">
+        <label for="tanggal">Tanggal</label>
+        <input type="date" id="tanggal" required />
+      </div>
+
+      <div id="wrapJamGuru" class="grid-2" style="display:none;">
+        <div class="field">
+          <label for="jamDatang">Jam Datang</label>
+          <input type="time" id="jamDatang" />
         </div>
-
-        <label>Jam Pulang</label>
-        <div class="waktu-row">
-          <select id="jamPulang" aria-label="Jam Pulang"></select>
-          <span class="sep">:</span>
-          <select id="menitPulang" aria-label="Menit Pulang"></select>
+        <div class="field">
+          <label for="jamPulang">Jam Pulang</label>
+          <input type="time" id="jamPulang" />
         </div>
       </div>
 
       <div class="field">
-        <label for="status">Status Kehadiran</label>
+        <label for="status">Status</label>
         <select id="status" required>
           <option value="Hadir">Hadir</option>
           <option value="Izin">Izin</option>
           <option value="Sakit">Sakit</option>
-          <option value="Alfa">Alfa</option>
+          <option value="Alpa">Alpa</option>
         </select>
       </div>
 
       <div class="field">
-        <label for="keterangan">Keterangan (Opsional)</label>
-        <input type="text" id="keterangan" placeholder="Catatan singkat jika perlu" />
+        <label for="keterangan">Keterangan (opsional)</label>
+        <textarea id="keterangan" placeholder="Contoh: Terlambat hujan, keperluan dinas, dll."></textarea>
       </div>
 
       <button type="submit">Kirim Presensi</button>
-      <div id="notif" class="msg"></div>
+      <div id="pesan" class="msg"></div>
     </form>
-
-    <div class="footer-note">
-      Daftar nama bersumber dari <code>data-nama.json</code>. Rekap admin: <code>admin.html</code>
-    </div>
   </div>
 
   <script>
     const STORAGE_KEY = 'presensi_madrasah_data_v1';
+    const MASTER_KEY = 'presensi_madrasah_master_nama_v1';
 
     const KELAS_SISWA = ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'];
     const TUGAS_GURU = [
+      'Kepala Madrasah',
       'Guru Kelas 1',
       'Guru Kelas 2',
       'Guru Kelas 3',
@@ -180,154 +202,189 @@
       'Guru Mapel'
     ];
 
-    // Cadangan bila data-nama.json belum di-upload ke GitHub
-    let DATA_NAMA = {
-      siswa: {
-        'Kelas 1': ['Contoh Siswa 1A', 'Contoh Siswa 1B'],
-        'Kelas 2': [],
-        'Kelas 3': [],
-        'Kelas 4': [],
-        'Kelas 5': [],
-        'Kelas 6': []
-      },
-      guru: {
-        'Guru Kelas 1': [],
-        'Guru Kelas 2': [],
-        'Guru Kelas 3': [],
-        'Guru Kelas 4': [],
-        'Guru Kelas 5': [],
-        'Guru Kelas 6': [],
-        'Guru Mapel': ['Contoh Guru Mapel']
-      }
-    };
-
-    const kategoriEl = document.getElementById('kategori');
-    const labelKelasUnitEl = document.getElementById('labelKelasUnit');
-    const kelasUnitEl = document.getElementById('kelasUnit');
-    const namaEl = document.getElementById('nama');
-
-    function isiDropdownWaktu(idJam, idMenit, defaultJam, defaultMenit) {
-      const selJam = document.getElementById(idJam);
-      const selMenit = document.getElementById(idMenit);
-      selJam.innerHTML = '';
-      selMenit.innerHTML = '';
-
-      for (let j = 0; j < 24; j++) {
-        const v = String(j).padStart(2, '0');
-        selJam.add(new Option(v, v));
-      }
-      for (let m = 0; m < 60; m++) {
-        const v = String(m).padStart(2, '0');
-        selMenit.add(new Option(v, v));
-      }
-      selJam.value = defaultJam;
-      selMenit.value = defaultMenit;
+    function buatMasterKosong() {
+      const siswa = {};
+      KELAS_SISWA.forEach((k) => { siswa[k] = []; });
+      const guru = {};
+      TUGAS_GURU.forEach((k) => { guru[k] = []; });
+      return { siswa, guru };
     }
 
-    function toggleWaktuGuru() {
-      const isGuru = kategoriEl.value === 'guru';
-      document.getElementById('blokWaktuGuru').style.display = isGuru ? 'block' : 'none';
-      labelKelasUnitEl.textContent = isGuru ? 'Tugas Guru' : 'Kelas';
-
-      ['jamDatang', 'menitDatang', 'jamPulang', 'menitPulang'].forEach((id) => {
-        document.getElementById(id).required = isGuru;
+    function gabungMaster(sumberA, sumberB) {
+      const hasil = buatMasterKosong();
+      [sumberA, sumberB].forEach((src) => {
+        if (!src || typeof src !== 'object') return;
+        KELAS_SISWA.forEach((k) => {
+          const list = Array.isArray(src.siswa && src.siswa[k]) ? src.siswa[k] : [];
+          list.forEach((nama) => {
+            const bersih = String(nama || '').trim();
+            if (bersih && !hasil.siswa[k].includes(bersih)) hasil.siswa[k].push(bersih);
+          });
+        });
+        TUGAS_GURU.forEach((k) => {
+          const list = Array.isArray(src.guru && src.guru[k]) ? src.guru[k] : [];
+          list.forEach((nama) => {
+            const bersih = String(nama || '').trim();
+            if (bersih && !hasil.guru[k].includes(bersih)) hasil.guru[k].push(bersih);
+          });
+        });
       });
+      return hasil;
     }
 
-    function perbaruiOpsiKelas() {
-      const isGuru = kategoriEl.value === 'guru';
-      const daftar = isGuru ? TUGAS_GURU : KELAS_SISWA;
+    let masterNama = buatMasterKosong();
 
-      kelasUnitEl.innerHTML = '<option value="">-- Pilih --</option>';
-      daftar.forEach((item) => kelasUnitEl.add(new Option(item, item)));
-      kelasUnitEl.value = daftar[0] || '';
-      perbaruiOpsiNama();
+    const peranEl = document.getElementById('peran');
+    const kelasUnitEl = document.getElementById('kelasUnit');
+    const labelKelasUnitEl = document.getElementById('labelKelasUnit');
+    const namaSelectEl = document.getElementById('namaSelect');
+    const namaManualEl = document.getElementById('namaManual');
+    const infoNamaEl = document.getElementById('infoNama');
+    const wrapJamGuruEl = document.getElementById('wrapJamGuru');
+    const tanggalEl = document.getElementById('tanggal');
+    const pesanEl = document.getElementById('pesan');
+
+    tanggalEl.value = new Date().toISOString().slice(0, 10);
+
+    function isiKelasUnit() {
+      const peran = peranEl.value;
+      wrapJamGuruEl.style.display = peran === 'guru' ? 'grid' : 'none';
+
+      kelasUnitEl.innerHTML = '';
+      namaSelectEl.innerHTML = '<option value="">-- Pilih Kelas / Tugas Dulu --</option>';
+      namaSelectEl.disabled = true;
+      namaManualEl.style.display = 'none';
+      namaManualEl.value = '';
+
+      if (!peran) {
+        labelKelasUnitEl.textContent = 'Kelas / Tugas';
+        kelasUnitEl.disabled = true;
+        kelasUnitEl.innerHTML = '<option value="">-- Pilih Kategori Dulu --</option>';
+        return;
+      }
+
+      const daftar = peran === 'siswa' ? KELAS_SISWA : TUGAS_GURU;
+      labelKelasUnitEl.textContent = peran === 'siswa' ? 'Kelas' : 'Tugas / Jabatan';
+      kelasUnitEl.disabled = false;
+      kelasUnitEl.innerHTML =
+        `<option value="">-- Pilih ${peran === 'siswa' ? 'Kelas' : 'Tugas / Jabatan'} --</option>` +
+        daftar.map((item) => `<option value="${item}">${item}</option>`).join('');
     }
 
-    function perbaruiOpsiNama() {
-      const kategori = kategoriEl.value;
-      const kelas = kelasUnitEl.value;
-      namaEl.innerHTML = '<option value="">-- Pilih Nama --</option>';
+    function isiNamaDropdown() {
+      const peran = peranEl.value;
+      const kelasUnit = kelasUnitEl.value;
 
-      const daftarNama = (DATA_NAMA[kategori] && DATA_NAMA[kategori][kelas]) || [];
-      daftarNama.forEach((n) => namaEl.add(new Option(n, n)));
-    }
+      namaSelectEl.innerHTML = '';
+      namaManualEl.value = '';
 
-    async function muatDataNamaDariRepo() {
-      try {
-        const res = await fetch('./data-nama.json?v=' + Date.now());
-        if (!res.ok) return;
-        const json = await res.json();
-        if (json && typeof json === 'object') {
-          DATA_NAMA = {
-            siswa: { ...DATA_NAMA.siswa, ...(json.siswa || {}) },
-            guru: { ...DATA_NAMA.guru, ...(json.guru || {}) }
-          };
-          perbaruiOpsiNama();
-        }
-      } catch (_) {
-        // Tetap pakai DATA_NAMA cadangan jika file belum tersedia
+      if (!peran || !kelasUnit) {
+        namaSelectEl.disabled = true;
+        namaSelectEl.innerHTML = '<option value="">-- Pilih Kelas / Tugas Dulu --</option>';
+        namaManualEl.style.display = 'none';
+        return;
+      }
+
+      const kelompok = peran === 'siswa' ? masterNama.siswa : masterNama.guru;
+      const daftarNama = Array.isArray(kelompok[kelasUnit]) ? kelompok[kelasUnit] : [];
+
+      namaSelectEl.disabled = false;
+      if (daftarNama.length > 0) {
+        namaSelectEl.innerHTML =
+          '<option value="">-- Pilih Nama --</option>' +
+          daftarNama.map((n) => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('') +
+          '<option value="__MANUAL__">Nama tidak ada (ketik manual)</option>';
+        namaManualEl.style.display = 'none';
+      } else {
+        namaSelectEl.innerHTML = '<option value="__MANUAL__">Daftar kosong — ketik manual</option>';
+        namaManualEl.style.display = 'block';
       }
     }
 
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    document.getElementById('tanggal').value = `${yyyy}-${mm}-${dd}`;
+    async function muatMasterNama() {
+      let lokal = null;
+      try {
+        lokal = JSON.parse(localStorage.getItem(MASTER_KEY) || 'null');
+      } catch (_) {}
 
-    isiDropdownWaktu('jamDatang', 'menitDatang', '07', '00');
-    isiDropdownWaktu('jamPulang', 'menitPulang', '14', '00');
+      let server = null;
+      try {
+        const res = await fetch('data-nama.json', { cache: 'no-store' });
+        if (res.ok) server = await res.json();
+      } catch (_) {}
 
-    kategoriEl.addEventListener('change', () => {
-      toggleWaktuGuru();
-      perbaruiOpsiKelas();
+      masterNama = gabungMaster(server, lokal);
+
+      const totalSiswa = Object.values(masterNama.siswa).reduce((a, b) => a + b.length, 0);
+      const totalGuru = Object.values(masterNama.guru).reduce((a, b) => a + b.length, 0);
+
+      if (totalSiswa || totalGuru) {
+        infoNamaEl.textContent = `Master nama aktif: ${totalSiswa} siswa, ${totalGuru} guru.`;
+      } else {
+        infoNamaEl.textContent = 'Belum ada data-nama.json di server; nama bisa diketik manual.';
+      }
+
+      if (kelasUnitEl.value) isiNamaDropdown();
+    }
+
+    peranEl.addEventListener('change', isiKelasUnit);
+    kelasUnitEl.addEventListener('change', isiNamaDropdown);
+    namaSelectEl.addEventListener('change', () => {
+      const pakaiManual = namaSelectEl.value === '__MANUAL__';
+      namaManualEl.style.display = pakaiManual ? 'block' : 'none';
+      if (pakaiManual) namaManualEl.focus();
     });
-    kelasUnitEl.addEventListener('change', perbaruiOpsiNama);
 
-    toggleWaktuGuru();
-    perbaruiOpsiKelas();
-    muatDataNamaDariRepo();
-
-    document.getElementById('formPresensi').addEventListener('submit', function (e) {
+    document.getElementById('formPresensi').addEventListener('submit', (e) => {
       e.preventDefault();
+      pesanEl.className = 'msg';
+      pesanEl.textContent = '';
 
-      const kategori = kategoriEl.value;
-      const isGuru = kategori === 'guru';
+      const peran = peranEl.value;
+      const kelasUnit = kelasUnitEl.value;
+      const nama = namaSelectEl.value === '__MANUAL__'
+        ? namaManualEl.value.trim()
+        : namaSelectEl.value.trim();
 
-      const jamDatang = isGuru
-        ? `${document.getElementById('jamDatang').value}:${document.getElementById('menitDatang').value}`
-        : '-';
-
-      const jamPulang = isGuru
-        ? `${document.getElementById('jamPulang').value}:${document.getElementById('menitPulang').value}`
-        : '-';
+      if (!peran || !kelasUnit || !nama || !tanggalEl.value) {
+        pesanEl.className = 'msg err';
+        pesanEl.textContent = 'Mohon lengkapi kategori, kelas/tugas, nama, dan tanggal.';
+        return;
+      }
 
       const record = {
         id: Date.now(),
-        tanggal: document.getElementById('tanggal').value,
-        peran: kategori,
-        nama: namaEl.value,
-        kelasUnit: kelasUnitEl.value,
-        jamDatang,
-        jamPulang,
+        peran,
+        kelasUnit,
+        nama,
+        tanggal: tanggalEl.value,
+        jamDatang: peran === 'guru' ? (document.getElementById('jamDatang').value || '-') : '-',
+        jamPulang: peran === 'guru' ? (document.getElementById('jamPulang').value || '-') : '-',
         status: document.getElementById('status').value,
-        keterangan: document.getElementById('keterangan').value.trim()
+        keterangan: document.getElementById('keterangan').value.trim() || '-'
       };
 
-      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      existing.unshift(record);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+      let data = [];
+      try {
+        data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (!Array.isArray(data)) data = [];
+      } catch (_) {
+        data = [];
+      }
 
-      const notif = document.getElementById('notif');
-      notif.className = 'msg ok';
-      notif.textContent = isGuru
-        ? `Presensi ${record.nama} (${record.kelasUnit}) tersimpan (${jamDatang} – ${jamPulang}).`
-        : `Presensi ${record.nama} (${record.kelasUnit}) tersimpan.`;
+      data.unshift(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 
-      namaEl.value = '';
+      pesanEl.className = 'msg ok';
+      pesanEl.textContent = `Presensi ${nama} (${kelasUnit}) berhasil disimpan.`;
+
+      namaSelectEl.value = '';
+      namaManualEl.value = '';
+      namaManualEl.style.display = 'none';
       document.getElementById('keterangan').value = '';
     });
+
+    muatMasterNama();
   </script>
 </body>
 </html>
