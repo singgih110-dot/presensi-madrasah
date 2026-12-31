@@ -26,7 +26,18 @@
       color: var(--text);
       padding: 20px 14px 44px;
     }
-    .wrap { max-width: 1080px; margin: 0 auto; }
+    .wrap { max-width: 1080px; margin: 0 auto; display: none; }
+    .lock-screen {
+      max-width: 420px;
+      margin: 60px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .lock-screen h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    .lock-row { display: flex; gap: 8px; margin-top: 12px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -99,7 +110,19 @@
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div id="lockScreen" class="lock-screen">
+    <h2>Kunci Panel Admin</h2>
+    <div class="sub">Masukkan PIN akses MIS NU 03 Situwangi.</div>
+    <form id="pinForm">
+      <div class="lock-row">
+        <input type="password" id="pinInput" placeholder="Masukkan PIN" autocomplete="current-password" required />
+        <button type="submit" class="primary">Masuk</button>
+      </div>
+      <div id="pinErr" class="alert err" style="margin-top:10px;"></div>
+    </form>
+  </div>
+
+  <div class="wrap" id="adminWrap">
     <div class="card">
       <div class="top">
         <div>
@@ -183,6 +206,14 @@
 
   <script>
     const SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxBzjbUXAVZiSfyWB60zW8k4zmkPxjCWlcHekT2gh8ar5w5F-K2HDksiBIJujDHnNA3/exec";
+    const ADMIN_PIN = "minu03";
+    const PIN_SESSION_KEY = "presensi_misnu03_pin_ok";
+
+    const lockScreenEl = document.getElementById("lockScreen");
+    const adminWrapEl = document.getElementById("adminWrap");
+    const pinFormEl = document.getElementById("pinForm");
+    const pinInputEl = document.getElementById("pinInput");
+    const pinErrEl = document.getElementById("pinErr");
 
     const alertBox = document.getElementById("alertBox");
     const filterBulan = document.getElementById("filterBulan");
@@ -334,6 +365,25 @@
       URL.revokeObjectURL(url);
     }
 
+    function unlockAdmin() {
+      sessionStorage.setItem(PIN_SESSION_KEY, "1");
+      lockScreenEl.style.display = "none";
+      adminWrapEl.style.display = "block";
+      syncData();
+    }
+
+    pinFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (pinInputEl.value.trim() === ADMIN_PIN) {
+        pinErrEl.style.display = "none";
+        unlockAdmin();
+      } else {
+        pinErrEl.style.display = "block";
+        pinErrEl.textContent = "PIN salah. Coba lagi.";
+        pinInputEl.select();
+      }
+    });
+
     [filterBulan, filterPeran, filterKelas, filterStatus, filterCari].forEach((el) => {
       el.addEventListener("input", renderTable);
       el.addEventListener("change", renderTable);
@@ -342,7 +392,9 @@
     document.getElementById("btnSync").addEventListener("click", syncData);
     document.getElementById("btnCsv").addEventListener("click", exportCsv);
 
-    syncData();
+    if (sessionStorage.getItem(PIN_SESSION_KEY) === "1") {
+      unlockAdmin();
+    }
   </script>
 </body>
 </html>
