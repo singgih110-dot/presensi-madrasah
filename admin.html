@@ -78,6 +78,16 @@
         <option value="guru">Guru</option>
         <option value="siswa">Siswa</option>
       </select>
+      <select id="filterKelas">
+        <option value="semua">Semua Kelas / Unit</option>
+        <option value="Kelas 1">Kelas 1</option>
+        <option value="Kelas 2">Kelas 2</option>
+        <option value="Kelas 3">Kelas 3</option>
+        <option value="Kelas 4">Kelas 4</option>
+        <option value="Kelas 5">Kelas 5</option>
+        <option value="Kelas 6">Kelas 6</option>
+        <option value="Guru Mapel">Guru Mapel</option>
+      </select>
       <input type="text" id="cariNama" placeholder="Cari nama..." />
       <button id="btnExport">Export CSV (Excel)</button>
       <button id="btnHapus" class="danger secondary">Hapus Semua Data</button>
@@ -122,11 +132,13 @@
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
       const tgl = document.getElementById('filterTanggal').value;
       const kategori = document.getElementById('filterKategori').value;
+      const kelas = document.getElementById('filterKelas').value;
       const nama = document.getElementById('cariNama').value.trim().toLowerCase();
 
       return raw.filter((item) => {
         if (tgl && item.tanggal !== tgl) return false;
         if (kategori !== 'semua' && (item.peran || 'siswa') !== kategori) return false;
+        if (kelas !== 'semua' && (item.kelasUnit || '') !== kelas) return false;
         if (nama && !(item.nama || '').toLowerCase().includes(nama)) return false;
         return true;
       });
@@ -158,7 +170,7 @@
       }).join('');
     }
 
-    ['filterTanggal', 'filterKategori', 'cariNama'].forEach((id) => {
+    ['filterTanggal', 'filterKategori', 'filterKelas', 'cariNama'].forEach((id) => {
       document.getElementById(id).addEventListener('input', renderTabel);
       document.getElementById(id).addEventListener('change', renderTabel);
     });
