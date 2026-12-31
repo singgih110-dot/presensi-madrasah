@@ -3,412 +3,405 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Rekap Presensi — MIS NU 03 Situwangi</title>
+  <title>Panel Admin Presensi • MIS NU 03 Situwangi</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 16px; background: #f4f7f5; color: #1f2937; }
-    .box {
-      max-width: 1060px;
+    :root {
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --text: #16221c;
+      --muted: #5c6e65;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --border: #d7e2dc;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 14px 44px;
+    }
+    .wrap {
+      max-width: 1080px;
       margin: 0 auto;
-      background: #fff;
-      border-radius: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 20px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
-    }
-    .login-box { max-width: 380px; margin: 40px auto; text-align: center; }
-    h1 { margin: 0 0 14px; font-size: 1.25rem; color: #094b34; }
-    h2 { margin: 22px 0 10px; font-size: 1.05rem; color: #094b34; }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-      align-items: center;
-    }
-    input, select, button {
-      padding: 9px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
-    button {
-      background: #0f6b4a;
-      color: #fff;
-      border: 0;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover { opacity: 0.94; }
-    button.secondary { background: #4b5563; }
-    button.outline {
-      background: #fff;
-      color: #094b34;
-      border: 1px solid #0f6b4a;
-    }
-    button.danger { background: #b91c1c; }
-    .panel {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 14px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
       margin-bottom: 16px;
     }
-    .note { font-size: 0.84rem; color: #4b5563; margin: 8px 0 0; }
-    .status-msg { font-size: 0.88rem; color: #166534; font-weight: 600; margin-top: 8px; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td {
-      border: 1px solid #e5e7eb;
-      padding: 8px 10px;
-      text-align: left;
-      white-space: nowrap;
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
-    th { background: #ecfdf5; color: #065f46; }
-    .badge {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button, a.btn {
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 13px;
+      font-size: 0.9rem;
       font-weight: 600;
+      cursor: pointer;
+      background: #eef5f2;
+      color: var(--primary-dark);
     }
-    .badge.guru { background: #dbeafe; color: #1e40af; }
-    .badge.siswa { background: #fef3c7; color: #92400e; }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.primary:hover { background: var(--primary-dark); }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 820px) {
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 500px) {
+      .filters { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 680px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #f9fbfa;
+    }
+    .stat .num { font-size: 1.35rem; font-weight: 700; color: var(--primary-dark); }
+    .stat .lbl { font-size: 0.82rem; color: var(--muted); }
+    .alert {
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .alert.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .alert.err { display: block; background: var(--err-bg); color: var(--err-text); }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 780px;
+    }
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #eef5f2;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
 <body>
-  <div id="loginView" class="box login-box">
-    <h1>Login Admin Presensi</h1>
-    <div style="margin-bottom: 10px;">
-      <input type="password" id="passInput" placeholder="Masukkan password admin" style="width:100%;" />
-    </div>
-    <button type="button" id="btnLogin" style="width:100%;">Masuk</button>
-    <p id="loginErr" style="color:#b91c1c; font-size:0.85rem; display:none;">Password salah.</p>
-  </div>
-
-  <div id="adminView" class="box" style="display:none;">
-    <h1>Rekap Presensi Digital</h1>
-
-    <div class="panel">
-      <h2 style="margin-top:0;">Master Data Siswa &amp; Guru (CSV)</h2>
-      <div class="toolbar" style="margin-bottom:0;">
-        <button type="button" id="btnTemplate" class="outline">Download Template CSV</button>
-        <input type="file" id="fileMasterCsv" accept=".csv,text/csv" />
-        <button type="button" id="btnExportMaster" class="secondary">Export data-nama.json (untuk GitHub)</button>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div>
+          <h1>Panel Admin Presensi</h1>
+          <div class="sub">MIS NU 03 Situwangi • Sinkronisasi Google Sheets &amp; Ekspor CSV</div>
+        </div>
+        <div class="btn-group">
+          <a class="btn" href="./index.html">Form Presensi</a>
+          <button type="button" class="primary" id="btnSync">Sinkronkan Data</button>
+          <button type="button" id="btnCsv">Export CSV</button>
+        </div>
       </div>
-      <div id="masterStatus" class="status-msg"></div>
-      <p class="note">
-        Kolom wajib: <code>kategori</code> (<code>siswa</code>/<code>guru</code>), <code>kelas_unit</code> (siswa: <code>Kelas 1</code>–<code>Kelas 6</code>; guru: <code>Kepala Madrasah</code>, <code>Guru Kelas 1</code>–<code>Guru Kelas 6</code>, atau <code>Guru Mapel</code>), <code>nama</code>.
-        Untuk memunculkan nama di HP semua wali murid/guru, unggah <code>data-nama.json</code> hasil export ke folder yang sama dengan <code>index.html</code> di GitHub.
-      </p>
-    </div>
 
-    <div class="toolbar">
-      <input type="date" id="filterTanggal" />
-      <select id="filterKategori">
-        <option value="semua">Semua Kategori</option>
-        <option value="guru">Guru</option>
-        <option value="siswa">Siswa</option>
-      </select>
-      <select id="filterKelas">
-        <option value="semua">Semua Kelas / Tugas</option>
-        <option value="Kelas 1">Kelas 1</option>
-        <option value="Kelas 2">Kelas 2</option>
-        <option value="Kelas 3">Kelas 3</option>
-        <option value="Kelas 4">Kelas 4</option>
-        <option value="Kelas 5">Kelas 5</option>
-        <option value="Kelas 6">Kelas 6</option>
-        <option value="Kepala Madrasah">Kepala Madrasah</option>
-        <option value="Guru Kelas 1">Guru Kelas 1</option>
-        <option value="Guru Kelas 2">Guru Kelas 2</option>
-        <option value="Guru Kelas 3">Guru Kelas 3</option>
-        <option value="Guru Kelas 4">Guru Kelas 4</option>
-        <option value="Guru Kelas 5">Guru Kelas 5</option>
-        <option value="Guru Kelas 6">Guru Kelas 6</option>
-        <option value="Guru Mapel">Guru Mapel</option>
-      </select>
-      <input type="text" id="cariNama" placeholder="Cari nama..." />
-      <button type="button" id="btnExport">Export CSV (Excel)</button>
-      <button type="button" id="btnHapus" class="danger">Hapus Semua Data</button>
-    </div>
+      <div id="alertBox" class="alert"></div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>No</th>
-            <th>Tanggal</th>
-            <th>Kategori</th>
-            <th>Nama</th>
-            <th>Kelas / Tugas</th>
-            <th>Jam Datang</th>
-            <th>Jam Pulang</th>
-            <th>Status</th>
-            <th>Keterangan</th>
-          </tr>
-        </thead>
-        <tbody id="tbodyRekap"></tbody>
-      </table>
+      <div class="filters">
+        <div>
+          <label for="filterBulan">Bulan</label>
+          <input type="month" id="filterBulan" />
+        </div>
+        <div>
+          <label for="filterPeran">Peran</label>
+          <select id="filterPeran">
+            <option value="">Semua</option>
+            <option value="Siswa">Siswa</option>
+            <option value="Guru / Tendik">Guru / Tendik</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterKelas">Kelas / Unit</label>
+          <select id="filterKelas">
+            <option value="">Semua</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterStatus">Status</label>
+          <select id="filterStatus">
+            <option value="">Semua</option>
+            <option value="Hadir">Hadir</option>
+            <option value="Terlambat">Terlambat</option>
+            <option value="Sakit">Sakit</option>
+            <option value="Izin">Izin</option>
+            <option value="Alpa">Alpa</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterCari">Cari Nama</label>
+          <input type="search" id="filterCari" placeholder="Ketik nama..." />
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="num" id="statTotal">0</div>
+          <div class="lbl">Total Baris</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="statHadir">0</div>
+          <div class="lbl">Hadir</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="statTerlambat">0</div>
+          <div class="lbl">Terlambat</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="statAbsen">0</div>
+          <div class="lbl">Sakit / Izin / Alpa</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Tanggal</th>
+              <th>Peran</th>
+              <th>Kelas / Unit</th>
+              <th>Nama</th>
+              <th>Jam Datang</th>
+              <th>Jam Pulang</th>
+              <th>Status</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyData">
+            <tr><td colspan="9" class="muted">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <script>
-    const ADMIN_PASS = 'minu03';
-    const STORAGE_KEY = 'presensi_madrasah_data_v1';
-    const MASTER_KEY = 'presensi_madrasah_master_nama_v1';
+    const SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxBzjbUXAVZiSfyWB60zW8k4zmkPxjCWlcHekT2gh8ar5w5F-K2HDksiBIJujDHnNA3/exec";
 
-    const KELAS_SISWA = ['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'];
-    const TUGAS_GURU = [
-      'Kepala Madrasah',
-      'Guru Kelas 1',
-      'Guru Kelas 2',
-      'Guru Kelas 3',
-      'Guru Kelas 4',
-      'Guru Kelas 5',
-      'Guru Kelas 6',
-      'Guru Mapel'
-    ];
+    const alertBox = document.getElementById("alertBox");
+    const filterBulan = document.getElementById("filterBulan");
+    const filterPeran = document.getElementById("filterPeran");
+    const filterKelas = document.getElementById("filterKelas");
+    const filterStatus = document.getElementById("filterStatus");
+    const filterCari = document.getElementById("filterCari");
+    const tbodyData = document.getElementById("tbodyData");
 
-    function buatMasterKosong() {
-      const siswa = {};
-      KELAS_SISWA.forEach((k) => { siswa[k] = []; });
-      const guru = {};
-      TUGAS_GURU.forEach((k) => { guru[k] = []; });
-      return { siswa, guru };
+    let allRows = [];
+
+    function showAlert(type, msg) {
+      alertBox.className = `alert ${type}`;
+      alertBox.textContent = msg;
     }
 
-    function muatMaster() {
-      const base = buatMasterKosong();
-      try {
-        const saved = JSON.parse(localStorage.getItem(MASTER_KEY) || 'null');
-        if (!saved) return base;
-        KELAS_SISWA.forEach((k) => {
-          base.siswa[k] = Array.isArray(saved.siswa && saved.siswa[k]) ? saved.siswa[k] : [];
-        });
-        TUGAS_GURU.forEach((k) => {
-          base.guru[k] = Array.isArray(saved.guru && saved.guru[k]) ? saved.guru[k] : [];
-        });
-      } catch (_) {}
-      return base;
+    function escapeCsv(val) {
+      const s = String(val ?? "");
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     }
 
-    function parseCsvLine(line, delimiter) {
-      const out = [];
-      let cur = '';
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            cur += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === delimiter && !inQuotes) {
-          out.push(cur.trim());
-          cur = '';
-        } else {
-          cur += ch;
-        }
+    function getFilteredRows() {
+      const bulan = filterBulan.value;
+      const peran = filterPeran.value;
+      const kelas = filterKelas.value;
+      const status = filterStatus.value;
+      const cari = (filterCari.value || "").trim().toLowerCase();
+
+      return allRows.filter((r) => {
+        if (bulan && !String(r.tanggal || "").startsWith(bulan)) return false;
+        if (peran && r.peran !== peran) return false;
+        if (kelas && r.kelasUnit !== kelas) return false;
+        if (status && r.status !== status) return false;
+        if (cari && !String(r.nama || "").toLowerCase().includes(cari)) return false;
+        return true;
+      });
+    }
+
+    function rebuildKelasOptions() {
+      const prev = filterKelas.value;
+      const set = new Set(allRows.map((r) => r.kelasUnit).filter(Boolean));
+      const sorted = Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
+      filterKelas.innerHTML = '<option value="">Semua</option>';
+      sorted.forEach((k) => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = k;
+        filterKelas.appendChild(opt);
+      });
+      if (sorted.includes(prev)) filterKelas.value = prev;
+    }
+
+    function renderTable() {
+      const rows = getFilteredRows();
+
+      const hadir = rows.filter((r) => r.status === "Hadir").length;
+      const terlambat = rows.filter((r) => r.status === "Terlambat").length;
+      const absen = rows.filter((r) => ["Sakit", "Izin", "Alpa"].includes(r.status)).length;
+
+      document.getElementById("statTotal").textContent = rows.length;
+      document.getElementById("statHadir").textContent = hadir;
+      document.getElementById("statTerlambat").textContent = terlambat;
+      document.getElementById("statAbsen").textContent = absen;
+
+      if (rows.length === 0) {
+        tbodyData.innerHTML = '<tr><td colspan="9" class="muted">Tidak ada data sesuai filter.</td></tr>';
+        return;
       }
-      out.push(cur.trim());
-      return out;
+
+      tbodyData.innerHTML = rows.map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${r.tanggal || "-"}</td>
+          <td>${r.peran || "-"}</td>
+          <td>${r.kelasUnit || "-"}</td>
+          <td><strong>${r.nama || "-"}</strong></td>
+          <td>${r.jamDatang || "-"}</td>
+          <td>${r.jamPulang || "-"}</td>
+          <td>${r.status || "-"}</td>
+          <td>${r.keterangan || "-"}</td>
+        </tr>
+      `).join("");
     }
 
-    function unduhFile(konten, namaFile, mimeType) {
-      const blob = new Blob([konten], { type: mimeType });
+    async function syncData() {
+      const btn = document.getElementById("btnSync");
+      btn.disabled = true;
+      btn.textContent = "Menarik...";
+      try {
+        const res = await fetch(`${SHEETS_WEBAPP_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Respons Web App tidak valid");
+
+        allRows = Array.isArray(json.data) ? json.data : [];
+        rebuildKelasOptions();
+        renderTable();
+        showAlert("ok", `Berhasil menarik ${allRows.length} baris dari Google Sheets.`);
+      } catch (err) {
+        showAlert("err", "Gagal sinkronisasi: " + err.message);
+        tbodyData.innerHTML = '<tr><td colspan="9" class="muted">Gagal memuat data dari Google Sheets.</td></tr>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sinkronkan Data";
+      }
+    }
+
+    function exportCsv() {
+      const rows = getFilteredRows();
+      if (rows.length === 0) {
+        showAlert("err", "Tidak ada data untuk di-export.");
+        return;
+      }
+
+      const headers = [
+        "No", "Tanggal", "Peran", "Kelas / Unit", "Nama",
+        "Jam Datang", "Jam Pulang", "Status", "Keterangan"
+      ];
+      const lines = [headers.map(escapeCsv).join(",")];
+
+      rows.forEach((r, i) => {
+        lines.push([
+          i + 1,
+          r.tanggal || "",
+          r.peran || "",
+          r.kelasUnit || "",
+          r.nama || "",
+          r.jamDatang || "",
+          r.jamPulang || "",
+          r.status || "",
+          r.keterangan || ""
+        ].map(escapeCsv).join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
+      const suffix = filterBulan.value || "semua";
       a.href = url;
-      a.download = namaFile;
+      a.download = `rekap-presensi-misnu03-${suffix}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
     }
 
-    document.getElementById('btnTemplate').addEventListener('click', () => {
-      const template = [
-        'sep=;',
-        'kategori;kelas_unit;nama',
-        'siswa;Kelas 1;Contoh Siswa 1',
-        'siswa;Kelas 2;Contoh Siswa 2',
-        'guru;Kepala Madrasah;Contoh Kepala Madrasah',
-        'guru;Guru Kelas 1;Contoh Guru Kelas 1',
-        'guru;Guru Mapel;Contoh Guru Mapel'
-      ].join('\r\n');
-      unduhFile('\uFEFF' + template, 'template-master-nama.csv', 'text/csv;charset=utf-8;');
+    [filterBulan, filterPeran, filterKelas, filterStatus, filterCari].forEach((el) => {
+      el.addEventListener("input", renderTable);
+      el.addEventListener("change", renderTable);
     });
 
-    document.getElementById('fileMasterCsv').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+    document.getElementById("btnSync").addEventListener("click", syncData);
+    document.getElementById("btnCsv").addEventListener("click", exportCsv);
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        const text = String(reader.result || '').replace(/^\uFEFF/, '');
-        const rawLines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        const lines = rawLines.filter((l, idx) => !(idx === 0 && /^sep=/i.test(l)));
-        if (lines.length < 2) {
-          document.getElementById('masterStatus').textContent = 'File CSV kosong atau tidak ada data.';
-          return;
-        }
-
-        const delimiter = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
-        const header = parseCsvLine(lines[0], delimiter).map((h) => h.toLowerCase());
-        const idxKat = header.indexOf('kategori');
-        const idxKelas = header.indexOf('kelas_unit');
-        const idxNama = header.indexOf('nama');
-
-        if (idxKat === -1 || idxKelas === -1 || idxNama === -1) {
-          document.getElementById('masterStatus').textContent = 'Header harus: kategori,kelas_unit,nama';
-          return;
-        }
-
-        const master = buatMasterKosong();
-        let jumlahMasuk = 0;
-
-        for (let i = 1; i < lines.length; i++) {
-          const cols = parseCsvLine(lines[i], delimiter);
-          const kat = (cols[idxKat] || '').toLowerCase();
-          const kelas = cols[idxKelas] || '';
-          const nama = cols[idxNama] || '';
-
-          if (!nama) continue;
-          if (kat === 'siswa' && master.siswa[kelas]) {
-            if (!master.siswa[kelas].includes(nama)) {
-              master.siswa[kelas].push(nama);
-              jumlahMasuk++;
-            }
-          } else if (kat === 'guru' && master.guru[kelas]) {
-            if (!master.guru[kelas].includes(nama)) {
-              master.guru[kelas].push(nama);
-              jumlahMasuk++;
-            }
-          }
-        }
-
-        localStorage.setItem(MASTER_KEY, JSON.stringify(master));
-        document.getElementById('masterStatus').textContent =
-          `Berhasil memuat ${jumlahMasuk} nama ke perangkat ini. Klik "Export data-nama.json" untuk di-upload ke GitHub.`;
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById('btnExportMaster').addEventListener('click', () => {
-      const master = muatMaster();
-      unduhFile(JSON.stringify(master, null, 2), 'data-nama.json', 'application/json;charset=utf-8;');
-    });
-
-    function prosesLogin() {
-      const val = document.getElementById('passInput').value.trim();
-      const err = document.getElementById('loginErr');
-      if (val === ADMIN_PASS) {
-        err.style.display = 'none';
-        document.getElementById('loginView').style.display = 'none';
-        document.getElementById('adminView').style.display = 'block';
-
-        const master = muatMaster();
-        const totalSiswa = Object.values(master.siswa).reduce((a, b) => a + b.length, 0);
-        const totalGuru = Object.values(master.guru).reduce((a, b) => a + b.length, 0);
-        if (totalSiswa || totalGuru) {
-          document.getElementById('masterStatus').textContent =
-            `Master aktif di perangkat ini: ${totalSiswa} siswa, ${totalGuru} guru.`;
-        }
-        renderTabel();
-      } else {
-        err.style.display = 'block';
-      }
-    }
-
-    document.getElementById('btnLogin').addEventListener('click', prosesLogin);
-    document.getElementById('passInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') prosesLogin();
-    });
-
-    function getFilteredData() {
-      let raw = [];
-      try {
-        raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      } catch (_) {
-        raw = [];
-      }
-
-      const tgl = document.getElementById('filterTanggal').value;
-      const kategori = document.getElementById('filterKategori').value;
-      const kelas = document.getElementById('filterKelas').value;
-      const nama = document.getElementById('cariNama').value.trim().toLowerCase();
-
-      return raw.filter((item) => {
-        if (tgl && item.tanggal !== tgl) return false;
-        if (kategori !== 'semua' && (item.peran || 'siswa') !== kategori) return false;
-        if (kelas !== 'semua' && (item.kelasUnit || '') !== kelas) return false;
-        if (nama && !(item.nama || '').toLowerCase().includes(nama)) return false;
-        return true;
-      });
-    }
-
-    function renderTabel() {
-      const rows = getFilteredData();
-      const tbody = document.getElementById('tbodyRekap');
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Belum ada data presensi.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = rows.map((r, i) => {
-        const kategori = r.peran || 'siswa';
-        return `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${r.tanggal || '-'}</td>
-            <td><span class="badge ${kategori}">${kategori.toUpperCase()}</span></td>
-            <td>${r.nama || '-'}</td>
-            <td>${r.kelasUnit || '-'}</td>
-            <td>${kategori === 'guru' ? (r.jamDatang || '-') : '-'}</td>
-            <td>${kategori === 'guru' ? (r.jamPulang || '-') : '-'}</td>
-            <td>${r.status || '-'}</td>
-            <td>${r.keterangan || '-'}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    ['filterTanggal', 'filterKategori', 'filterKelas', 'cariNama'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', renderTabel);
-      document.getElementById(id).addEventListener('change', renderTabel);
-    });
-
-    document.getElementById('btnExport').addEventListener('click', () => {
-      const rows = getFilteredData();
-      const header = ['No', 'Tanggal', 'Kategori', 'Nama', 'Kelas/Tugas', 'Jam Datang', 'Jam Pulang', 'Status', 'Keterangan'];
-      const lines = [header.join(',')];
-
-      rows.forEach((r, i) => {
-        const kategori = r.peran || 'siswa';
-        const vals = [
-          i + 1,
-          r.tanggal || '-',
-          kategori,
-          r.nama || '-',
-          r.kelasUnit || '-',
-          kategori === 'guru' ? (r.jamDatang || '-') : '-',
-          kategori === 'guru' ? (r.jamPulang || '-') : '-',
-          r.status || '-',
-          r.keterangan || '-'
-        ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
-        lines.push(vals.join(','));
-      });
-
-      const tglFile = new Date().toISOString().slice(0, 10);
-      unduhFile('\uFEFF' + lines.join('\r\n'), `rekap-presensi-${tglFile}.csv`, 'text/csv;charset=utf-8;');
-    });
-
-    document.getElementById('btnHapus').addEventListener('click', () => {
-      if (confirm('Yakin ingin menghapus seluruh data presensi di browser ini?')) {
-        localStorage.removeItem(STORAGE_KEY);
-        renderTabel();
-      }
-    });
+    syncData();
   </script>
 </body>
 </html>
