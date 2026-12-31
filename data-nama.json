@@ -1,0 +1,122 @@
+{
+  "siswa": {
+    "Kelas 1": [
+      "MUHAMMAD SYARIFUL ANAM",
+      "ARSYILA NISA ARDANI",
+      "GISKA ZDIHANNITA AUDY",
+      "ARGANI YUDHISTIRA RAMADAN",
+      "AKMAL HAFIZ PRAMBUDI",
+      "NAUREEN SYAREEFA AZKADINA",
+      "NAIFA NAJMA KINARIAN",
+      "VANKA BAGUS SETIAWAN",
+      "WILDA MAHIRA SYAKIRA",
+      "TASYA SARIFAH",
+      "AHMAD HANIF MUBAROK",
+      "FATAN USMAN AFANDI",
+      "NUR SANGADAH",
+      "AISYAH NUR SABELA",
+      "DAFA PUTRA MAHUDI",
+      "MIRZA ADITIYA SAPUTRA",
+      "ALESYA ZAHRA",
+      "MAR'ATUS SOLIHAH",
+      "MUHAMAD ABIDIN",
+      "BILQIS DURATUL HIKMAH",
+      "ANANDA SHAQUEENA HUMAIRA"
+    ],
+    "Kelas 2": [
+      "CHIKA AYU ANJANI",
+      "FATKHUL RIZQI SYAIFUROHMAT",
+      "HAIKAL NUR KHAKIM",
+      "KAYANA GHIFFARI KUN",
+      "MU'IZ RIZKI KHOSASI",
+      "MUHAMAD KHOIRUL ANAM",
+      "MUHAMMAD AZMI ABDULLOH",
+      "MUHAMMAD LEONDIKA ALFARIZQI",
+      "MUHAMMAD TAQWA `ABIDILLAH",
+      "NAJMUDIN AKHMAD YAZID",
+      "NAULA ROFIKOTUN NURI",
+      "VALERIO AGUSTIAN PRATAMA",
+      "ZULAIKHA AFIFI",
+      "ARWANI IMAM SAID"
+    ],
+    "Kelas 3": [
+      "AFDAL GILANG ADITYA",
+      "AKSARA HUMAIRA",
+      "ALISA DHEANITA",
+      "ERYSQIA QINASIH",
+      "KHASBI CHANDRA SAMOEDRA",
+      "MUHAMMAD KEVLAR FAEYZA REYES",
+      "RAHMA ANA SAFITRI",
+      "RASYA MUHAMMAD ATHAYA",
+      "RIYAN MAOLANA",
+      "ZAILA NURIA ASYIMA",
+      "ROFITA SASIYA RISKIANA"
+    ],
+    "Kelas 4": [
+      "ADE DWI HIDAYAT",
+      "APRILIA NUR SAPUTRI",
+      "ARIFA NUR RAFIDA",
+      "DELTA DINI PUTRI SETIAWATI",
+      "DZAKWAN MU'AAFII",
+      "FAQIHUL ANAM",
+      "HAFIZ FADHLILAH",
+      "HASNA INAS FAUZIYYAH",
+      "MALZUMUL 'ILMI",
+      "NAFIL AUSHAF"
+    ],
+    "Kelas 5": [
+      "AISYATUN NASYA",
+      "ALYYA GAVA PUTRI MAHUDI",
+      "ANGELLOVE AZALIYA FARZANA",
+      "ATHIFA FAIDA ANAILA",
+      "ERINA ESTI NING TIAS",
+      "FAYZA AQRA NABIHA",
+      "FITRIA KHOIRUN NISA",
+      "KUNI MUKAROMAH",
+      "MUHAMMAD NUR IHSAN",
+      "MUHAMMAD SUHAIL KAMIL",
+      "NAJWA KHAIRA WILDA",
+      "NEYMAR AZFAR SAPUTRA",
+      "ZAHROTUN NISA",
+      "ZN NGABDU JABAR T"
+    ],
+    "Kelas 6": [
+      "ABISTHA GIAN NAYAKA",
+      "AHMAD DZAKKA AQYAS TAQIYUDDIN",
+      "DAVID AJI SAPUTRA",
+      "QOTRUN NADA LUTHFIYAH",
+      "QULUBUN NURIL MUBIN",
+      "RAFA NUR MU'ALIF ISHAK",
+      "SALSABILA NADIFA",
+      "WAHYU CAHYANING TIAS",
+      "WAHYU INDRA BUDIANTORO"
+    ]
+  },
+  "guru": {
+    "Kepala Madrasah": [
+      "SINGGIH SUSILO MUGI URIPTO, S.Pd."
+    ],
+    "Guru Kelas 1": [
+      "UMI MAR'ATI, S.Pd.I."
+    ],
+    "Guru Kelas 2": [
+      "HAJAROH, S.Pd."
+    ],
+    "Guru Kelas 3": [
+      "UMU SALAMAH, S.Pd.I."
+    ],
+    "Guru Kelas 4": [
+      "AJRI SUEBAH, S.Pd.SD."
+    ],
+    "Guru Kelas 5": [
+      "AAN LISTIANI, S.Pd.SD."
+    ],
+    "Guru Kelas 6": [
+      "JAMILIN, S.Pd.I."
+    ],
+    "Guru Mapel": [
+      "MASTUR, S.Pd.I",
+      "VETI ROSITA, S.Hum."
+    ]
+  }
+}
