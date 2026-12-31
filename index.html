@@ -174,7 +174,6 @@
   <script>
     const SHEETS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxBzjbUXAVZiSfyWB60zW8k4zmkPxjCWlcHekT2gh8ar5w5F-K2HDksiBIJujDHnNA3/exec";
     const STORAGE_KEY = "presensi_misnu03_lokal_v1";
-    const JABATAN_GURU_DEFAULT = ["Guru Kelas", "Guru Mapel", "Kepala Madrasah"];
 
     const tanggalEl = document.getElementById("tanggal");
     const peranEl = document.getElementById("peran");
@@ -189,7 +188,7 @@
     const masterStatus = document.getElementById("masterStatus");
     const riwayatLokalEl = document.getElementById("riwayatLokal");
 
-    let masterData = { siswa: {}, guruByJabatan: {}, guruSemua: [] };
+    let masterData = { siswa: {}, guruByJabatan: {}, guruOrder: [], guruSemua: [] };
 
     function pad(n) { return String(n).padStart(2, "0"); }
 
@@ -206,14 +205,6 @@
       alertBox.textContent = msg;
     }
 
-    function normalizeJabatan(rawJab) {
-      const s = String(rawJab || "").trim().toLowerCase();
-      if (s.includes("kepala")) return "Kepala Madrasah";
-      if (s.includes("mapel")) return "Guru Mapel";
-      if (s.includes("kelas")) return "Guru Kelas";
-      return String(rawJab || "").trim() || "Guru Kelas";
-    }
-
     function populateKelasUnit() {
       const peran = peranEl.value;
       kelasUnitEl.innerHTML = "";
@@ -228,9 +219,10 @@
           kelasUnitEl.appendChild(opt);
         });
       } else {
-        const dariData = Object.keys(masterData.guruByJabatan || {});
-        const jabatanList = Array.from(new Set([...JABATAN_GURU_DEFAULT, ...dariData]));
-        jabatanList.forEach((j) => {
+        const list = masterData.guruOrder && masterData.guruOrder.length
+          ? masterData.guruOrder
+          : ["Kepala Madrasah", "Guru Kelas 1", "Guru Kelas 2", "Guru Kelas 3", "Guru Kelas 4", "Guru Kelas 5", "Guru Kelas 6", "Guru Mapel"];
+        list.forEach((j) => {
           const opt = document.createElement("option");
           opt.value = j;
           opt.textContent = j;
@@ -249,8 +241,7 @@
       if (peran === "Siswa") {
         daftar = (masterData.siswa && masterData.siswa[key]) || [];
       } else {
-        const byJab = (masterData.guruByJabatan && masterData.guruByJabatan[key]) || [];
-        daftar = byJab.length ? byJab : (masterData.guruSemua || []);
+        daftar = (masterData.guruByJabatan && masterData.guruByJabatan[key]) || [];
       }
 
       if (daftar.length === 0) {
@@ -306,67 +297,55 @@
 
         const siswaMap = {};
         const guruByJabatan = {};
+        const guruOrder = [];
         const guruSet = new Set();
 
-        const addGuru = (val, jabatan) => {
-          if (!val) return;
-          const jab = normalizeJabatan(
-            jabatan || (typeof val === "object" ? (val.jabatan || val.kelas_unit || val.unit || val.kategori) : "")
-          );
-          const nama = typeof val === "string"
-            ? val.trim()
-            : String(val.nama || val.name || val.fullname || val.guru || "").trim();
-          if (!nama) return;
-          guruSet.add(nama);
-          if (!guruByJabatan[jab]) guruByJabatan[jab] = [];
-          if (!guruByJabatan[jab].includes(nama)) guruByJabatan[jab].push(nama);
-        };
-
-        const addSiswa = (kelas, val) => {
-          const k = String(kelas || "Kelas").trim();
-          if (!siswaMap[k]) siswaMap[k] = [];
-          const nama = typeof val === "string"
-            ? val.trim()
-            : String((val && (val.nama || val.name)) || "").trim();
-          if (nama && !siswaMap[k].includes(nama)) siswaMap[k].push(nama);
-        };
-
-        if (Array.isArray(raw)) {
-          raw.forEach((item) => {
-            if (!item) return;
-            const peran = String(item.peran || item.kategori || item.role || item.jenis || "").toLowerCase();
-            const nama = item.nama || item.name || "";
-            const kelas = item.kelas || item.kelas_unit || item.unit || item.rombel || "";
-            const jab = item.jabatan || kelas;
-            if (peran.includes("guru") || peran.includes("tendik") || peran.includes("pegawai") || peran.includes("kepala")) {
-              addGuru(nama, jab);
-            } else {
-              addSiswa(kelas || "Umum", nama);
-            }
+        const siswaSrc = raw.siswa || raw.murid || raw.peserta_didik || {};
+        if (Array.isArray(siswaSrc)) {
+          siswaSrc.forEach((s) => {
+            const k = String(s.kelas || s.kelas_unit || "Kelas").trim();
+            const n = String(s.nama || s.name || "").trim();
+            if (!n) return;
+            if (!siswaMap[k]) siswaMap[k] = [];
+            siswaMap[k].push(n);
           });
-        } else if (raw && typeof raw === "object") {
-          ["guru", "guru_tendik", "guruTendik", "tendik", "pegawai", "staff"].forEach((key) => {
-            const src = raw[key];
-            if (Array.isArray(src)) {
-              src.forEach((item) => addGuru(item));
-            } else if (src && typeof src === "object") {
-              Object.entries(src).forEach(([jab, list]) => {
-                if (Array.isArray(list)) list.forEach((item) => addGuru(item, jab));
-              });
-            }
+        } else if (siswaSrc && typeof siswaSrc === "object") {
+          Object.entries(siswaSrc).forEach(([kelas, list]) => {
+            if (!Array.isArray(list)) return;
+            const k = String(kelas).trim();
+            siswaMap[k] = list.map((item) => typeof item === "string" ? item.trim() : String((item && (item.nama || item.name)) || "").trim()).filter(Boolean);
           });
-
-          const siswaSrc = raw.siswa || raw.murid || raw.peserta_didik;
-          if (Array.isArray(siswaSrc)) {
-            siswaSrc.forEach((s) => addSiswa(s.kelas || s.kelas_unit || "Umum", s));
-          } else if (siswaSrc && typeof siswaSrc === "object") {
-            Object.entries(siswaSrc).forEach(([kelas, list]) => {
-              if (Array.isArray(list)) list.forEach((s) => addSiswa(kelas, s));
-            });
-          }
         }
 
-        masterData = { siswa: siswaMap, guruByJabatan, guruSemua: Array.from(guruSet) };
+        const guruSrc = raw.guru || raw.guru_tendik || {};
+        if (Array.isArray(guruSrc)) {
+          guruSrc.forEach((g) => {
+            const jab = String((g && (g.jabatan || g.kelas_unit || g.unit)) || "Guru").trim();
+            const n = typeof g === "string" ? g.trim() : String((g && (g.nama || g.name)) || "").trim();
+            if (!n) return;
+            if (!guruByJabatan[jab]) { guruByJabatan[jab] = []; guruOrder.push(jab); }
+            guruByJabatan[jab].push(n);
+            guruSet.add(n);
+          });
+        } else if (guruSrc && typeof guruSrc === "object") {
+          Object.entries(guruSrc).forEach(([jab, list]) => {
+            if (!Array.isArray(list)) return;
+            const j = String(jab).trim();
+            const names = list.map((item) => typeof item === "string" ? item.trim() : String((item && (item.nama || item.name)) || "").trim()).filter(Boolean);
+            if (names.length) {
+              guruByJabatan[j] = names;
+              guruOrder.push(j);
+              names.forEach((n) => guruSet.add(n));
+            }
+          });
+        }
+
+        masterData = {
+          siswa: siswaMap,
+          guruByJabatan,
+          guruOrder,
+          guruSemua: Array.from(guruSet)
+        };
         masterStatus.textContent = `Master aktif (${masterData.guruSemua.length} guru)`;
       } catch (err) {
         masterStatus.textContent = "Gagal memuat data-nama.json";
