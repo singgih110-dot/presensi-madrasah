@@ -73,8 +73,8 @@
 
     <div class="toolbar">
       <input type="date" id="filterTanggal" />
-      <select id="filterPeran">
-        <option value="semua">Semua Peran</option>
+      <select id="filterKategori">
+        <option value="semua">Semua Kategori</option>
         <option value="guru">Guru</option>
         <option value="siswa">Siswa</option>
       </select>
@@ -89,7 +89,7 @@
           <tr>
             <th>No</th>
             <th>Tanggal</th>
-            <th>Peran</th>
+            <th>Kategori</th>
             <th>Nama</th>
             <th>Kelas / Unit</th>
             <th>Jam Datang</th>
@@ -104,7 +104,7 @@
   </div>
 
   <script>
-    const ADMIN_PASS = 'minu03'; // Ganti jika perlu
+    const ADMIN_PASS = 'minu03';
     const STORAGE_KEY = 'presensi_madrasah_data_v1';
 
     document.getElementById('btnLogin').addEventListener('click', () => {
@@ -121,12 +121,12 @@
     function getFilteredData() {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
       const tgl = document.getElementById('filterTanggal').value;
-      const peran = document.getElementById('filterPeran').value;
+      const kategori = document.getElementById('filterKategori').value;
       const nama = document.getElementById('cariNama').value.trim().toLowerCase();
 
       return raw.filter((item) => {
         if (tgl && item.tanggal !== tgl) return false;
-        if (peran !== 'semua' && (item.peran || 'siswa') !== peran) return false;
+        if (kategori !== 'semua' && (item.peran || 'siswa') !== kategori) return false;
         if (nama && !(item.nama || '').toLowerCase().includes(nama)) return false;
         return true;
       });
@@ -141,16 +141,16 @@
       }
 
       tbody.innerHTML = rows.map((r, i) => {
-        const peran = r.peran || 'siswa';
+        const kategori = r.peran || 'siswa';
         return `
           <tr>
             <td>${i + 1}</td>
             <td>${r.tanggal || '-'}</td>
-            <td><span class="badge ${peran}">${peran.toUpperCase()}</span></td>
+            <td><span class="badge ${kategori}">${kategori.toUpperCase()}</span></td>
             <td>${r.nama || '-'}</td>
             <td>${r.kelasUnit || '-'}</td>
-            <td>${peran === 'guru' ? (r.jamDatang || '-') : '-'}</td>
-            <td>${peran === 'guru' ? (r.jamPulang || '-') : '-'}</td>
+            <td>${kategori === 'guru' ? (r.jamDatang || '-') : '-'}</td>
+            <td>${kategori === 'guru' ? (r.jamPulang || '-') : '-'}</td>
             <td>${r.status || '-'}</td>
             <td>${r.keterangan || '-'}</td>
           </tr>
@@ -158,26 +158,26 @@
       }).join('');
     }
 
-    ['filterTanggal', 'filterPeran', 'cariNama'].forEach((id) => {
+    ['filterTanggal', 'filterKategori', 'cariNama'].forEach((id) => {
       document.getElementById(id).addEventListener('input', renderTabel);
       document.getElementById(id).addEventListener('change', renderTabel);
     });
 
     document.getElementById('btnExport').addEventListener('click', () => {
       const rows = getFilteredData();
-      const header = ['No','Tanggal','Peran','Nama','Kelas/Unit','Jam Datang','Jam Pulang','Status','Keterangan'];
+      const header = ['No','Tanggal','Kategori','Nama','Kelas/Unit','Jam Datang','Jam Pulang','Status','Keterangan'];
       const lines = [header.join(',')];
 
       rows.forEach((r, i) => {
-        const peran = r.peran || 'siswa';
+        const kategori = r.peran || 'siswa';
         const vals = [
           i + 1,
           r.tanggal || '-',
-          peran,
+          kategori,
           r.nama || '-',
           r.kelasUnit || '-',
-          peran === 'guru' ? (r.jamDatang || '-') : '-',
-          peran === 'guru' ? (r.jamPulang || '-') : '-',
+          kategori === 'guru' ? (r.jamDatang || '-') : '-',
+          kategori === 'guru' ? (r.jamPulang || '-') : '-',
           r.status || '-',
           r.keterangan || '-'
         ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
