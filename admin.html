@@ -226,13 +226,14 @@
 
     document.getElementById('btnTemplate').addEventListener('click', () => {
       const template = [
-        'kategori,kelas_unit,nama',
-        'siswa,Kelas 1,Contoh Siswa 1',
-        'siswa,Kelas 2,Contoh Siswa 2',
-        'guru,Guru Kelas 1,Contoh Guru Kelas 1',
-        'guru,Guru Mapel,Contoh Guru Mapel'
-      ].join('\n');
-      unduhFile(template, 'template-master-nama.csv', 'text/csv;charset=utf-8;');
+        'sep=;',
+        'kategori;kelas_unit;nama',
+        'siswa;Kelas 1;Contoh Siswa 1',
+        'siswa;Kelas 2;Contoh Siswa 2',
+        'guru;Guru Kelas 1;Contoh Guru Kelas 1',
+        'guru;Guru Mapel;Contoh Guru Mapel'
+      ].join('\r\n');
+      unduhFile('\uFEFF' + template, 'template-master-nama.csv', 'text/csv;charset=utf-8;');
     });
 
     document.getElementById('fileMasterCsv').addEventListener('change', (e) => {
@@ -242,7 +243,8 @@
       const reader = new FileReader();
       reader.onload = () => {
         const text = String(reader.result || '').replace(/^\uFEFF/, '');
-        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const rawLines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const lines = rawLines.filter((l, idx) => !(idx === 0 && /^sep=/i.test(l)));
         if (lines.length < 2) {
           document.getElementById('masterStatus').textContent = 'File CSV kosong atau tidak ada data.';
           return;
@@ -395,7 +397,7 @@
       });
 
       const tglFile = new Date().toISOString().slice(0, 10);
-      unduhFile(lines.join('\n'), `rekap-presensi-${tglFile}.csv`, 'text/csv;charset=utf-8;');
+      unduhFile('\uFEFF' + lines.join('\r\n'), `rekap-presensi-${tglFile}.csv`, 'text/csv;charset=utf-8;');
     });
 
     document.getElementById('btnHapus').addEventListener('click', () => {
