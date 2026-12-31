@@ -1,240 +1,204 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Admin Presensi — MIS NU 03 Situwangi</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Rekap Presensi — MIS NU 03 Situwangi</title>
   <style>
-    :root{--bg:#f3f6f4;--card:#fff;--ink:#162019;--muted:#5c6b62;--accent:#1b5e3a;--line:#dce5df;}
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;}
-    body{margin:0;background:var(--bg);color:var(--ink);padding:16px;}
-    .wrap{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;}
-    h1{margin:0 0 6px;font-size:20px;}
-    h2{margin:18px 0 8px;font-size:15px;border-top:1px solid var(--line);padding-top:14px;}
-    .sub{margin:0 0 14px;font-size:12px;color:var(--muted);}
-    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-    input,select,button{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;}
-    input[type="password"],input[type="text"],input[type="month"]{flex:1;min-width:160px;}
-    button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;cursor:pointer;}
-    button.ghost{background:#f7faf8;cursor:pointer;}
-    .msg{margin-top:10px;font-size:13px;color:var(--accent);min-height:20px;}
-    .err{color:#a42424;}
-    .stat{font-size:13px;color:var(--muted);margin-top:6px;}
-    #panel{display:none;}
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #f4f7f5; color: #1f2937; }
+    .box {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+    .login-box { max-width: 380px; margin: 40px auto; text-align: center; }
+    h1 { margin: 0 0 14px; font-size: 1.25rem; color: #094b34; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    input, select, button {
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    button {
+      background: #0f6b4a;
+      color: #fff;
+      border: 0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #4b5563; }
+    button.danger { background: #b91c1c; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 8px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { background: #ecfdf5; color: #065f46; }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge.guru { background: #dbeafe; color: #1e40af; }
+    .badge.siswa { background: #fef3c7; color: #92400e; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div id="login">
-      <h1>Admin Presensi</h1>
-      <p class="sub">MIS NU 03 Situwangi — masuk dengan password sederhana</p>
-      <div class="row">
-        <input type="password" id="pass" placeholder="Password admin">
-        <button type="button" class="primary" onclick="login()">Masuk</button>
-      </div>
-      <p class="msg err" id="err"></p>
+  <div id="loginView" class="box login-box">
+    <h1>Login Admin Presensi</h1>
+    <div style="margin-bottom: 10px;">
+      <input type="password" id="passInput" placeholder="Masukkan password admin" style="width:100%;" />
+    </div>
+    <button id="btnLogin" style="width:100%;">Masuk</button>
+    <p id="loginErr" style="color:#b91c1c; font-size:0.85rem; display:none;">Password salah.</p>
+  </div>
+
+  <div id="adminView" class="box" style="display:none;">
+    <h1>Rekap Presensi Digital</h1>
+
+    <div class="toolbar">
+      <input type="date" id="filterTanggal" />
+      <select id="filterPeran">
+        <option value="semua">Semua Peran</option>
+        <option value="guru">Guru</option>
+        <option value="siswa">Siswa</option>
+      </select>
+      <input type="text" id="cariNama" placeholder="Cari nama..." />
+      <button id="btnExport">Export CSV (Excel)</button>
+      <button id="btnHapus" class="danger secondary">Hapus Semua Data</button>
     </div>
 
-    <div id="panel">
-      <div class="row" style="justify-content:space-between;">
-        <div>
-          <h1>Panel Admin</h1>
-          <p class="sub" style="margin:0;">Rekap Word, template & upload master, kelola kelas</p>
-        </div>
-        <button type="button" class="ghost" onclick="logout()">Kunci</button>
-      </div>
-
-      <h2>1. Download Rekap Bulanan (Word .doc)</h2>
-      <div class="row">
-        <input type="month" id="bulan">
-        <select id="filter-mode">
-          <option value="semua">Semua</option>
-          <option value="guru">Guru</option>
-          <option value="siswa">Siswa</option>
-        </select>
-        <button type="button" class="primary" onclick="downloadDoc()">Download .DOC</button>
-      </div>
-
-      <h2>2. Template & Upload Data Master (CSV)</h2>
-      <div class="row" style="margin-bottom:8px;">
-        <button type="button" class="ghost" onclick="dlTemplateGuru()">Template CSV Guru</button>
-        <button type="button" class="ghost" onclick="dlTemplateSiswa()">Template CSV Siswa</button>
-      </div>
-      <div class="row" style="margin-bottom:8px;">
-        <label style="font-size:12px;">Guru CSV: <input type="file" id="f-guru" accept=".csv,text/csv"></label>
-        <label style="font-size:12px;">Siswa CSV: <input type="file" id="f-siswa" accept=".csv,text/csv"></label>
-      </div>
-      <button type="button" class="primary" onclick="uploadMaster()">Terapkan Data Master</button>
-
-      <h2>3. Kelola Jangka Panjang Siswa</h2>
-      <div class="row" style="margin-bottom:10px;">
-        <button type="button" class="ghost" onclick="naikkanKelas()">Naikkan Semua Kelas (+1 & Luluskan Kelas 6)</button>
-      </div>
-      <div class="row">
-        <select id="kelas-baru">
-          <option>Kelas 1</option><option>Kelas 2</option><option>Kelas 3</option>
-          <option>Kelas 4</option><option>Kelas 5</option><option>Kelas 6</option>
-        </select>
-        <input type="text" id="nama-baru" placeholder="Nama siswa baru (kelas 1 / pindahan)">
-        <button type="button" class="primary" onclick="tambahSiswa()">Tambah</button>
-      </div>
-      <p class="stat" id="stat"></p>
-      <p class="msg" id="msg"></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Tanggal</th>
+            <th>Peran</th>
+            <th>Nama</th>
+            <th>Kelas / Unit</th>
+            <th>Jam Datang</th>
+            <th>Jam Pulang</th>
+            <th>Status</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyRekap"></tbody>
+      </table>
     </div>
   </div>
 
   <script>
-    // Ganti password sederhana sesuai keinginanmu
-    const ADMIN_PASS = 'minu03';
-    const MASTER_KEY = 'minu03_master_v1';
-    const ABSEN_KEY  = 'minu03_absen_v1';
+    const ADMIN_PASS = 'minu03'; // Ganti jika perlu
+    const STORAGE_KEY = 'presensi_madrasah_data_v1';
 
-    const getMaster = () => JSON.parse(localStorage.getItem(MASTER_KEY) || '{"guru":[],"siswa":{}}');
-    const setMaster = (m) => { localStorage.setItem(MASTER_KEY, JSON.stringify(m)); renderStat(); };
-    const getAbsen  = () => Object.values(JSON.parse(localStorage.getItem(ABSEN_KEY) || '{}'));
-
-    function login() {
-      if (document.getElementById('pass').value === ADMIN_PASS) {
-        sessionStorage.setItem('minu03_admin_auth', '1');
-        buka();
+    document.getElementById('btnLogin').addEventListener('click', () => {
+      const val = document.getElementById('passInput').value;
+      if (val === ADMIN_PASS) {
+        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('adminView').style.display = 'block';
+        renderTabel();
       } else {
-        document.getElementById('err').textContent = 'Password salah.';
+        document.getElementById('loginErr').style.display = 'block';
       }
-    }
-    function logout() { sessionStorage.removeItem('minu03_admin_auth'); location.reload(); }
-    function buka() {
-      document.getElementById('login').style.display = 'none';
-      document.getElementById('panel').style.display = 'block';
-      document.getElementById('bulan').value = new Date().toISOString().slice(0, 7);
-      renderStat();
-    }
+    });
 
-    function renderStat() {
-      const m = getMaster();
-      const kelasInfo = Object.entries(m.siswa || {}).map(([k, v]) => `${k}: ${v.length}`).join(' | ');
-      document.getElementById('stat').textContent = `Guru: ${(m.guru || []).length} orang | ${kelasInfo || 'Belum ada siswa'}`;
-    }
+    function getFilteredData() {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const tgl = document.getElementById('filterTanggal').value;
+      const peran = document.getElementById('filterPeran').value;
+      const nama = document.getElementById('cariNama').value.trim().toLowerCase();
 
-    function dlFile(filename, content, mime) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
-      a.download = filename;
-      a.click();
-    }
-
-    function dlTemplateGuru() {
-      dlFile('template-guru.csv', '\uFEFFNama,Jabatan\nAAN LISTIANI,Guru Kelas\nMASTUR S.Pd.I,Guru Mapel\n', 'text/csv;charset=utf-8;');
-    }
-    function dlTemplateSiswa() {
-      dlFile('template-siswa.csv', '\uFEFFKelas,Nama\nKelas 1,Ahmad Fauzi\nKelas 2,Siti Aminah\n', 'text/csv;charset=utf-8;');
-    }
-
-    function parseCsv(text) {
-      const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
-      if (lines.length < 2) return [];
-      const sep = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
-      const headers = lines[0].split(sep).map(h => h.trim().toLowerCase());
-      return lines.slice(1).map(l => {
-        const vals = l.split(sep).map(v => v.replace(/^"|"$/g, '').trim());
-        const obj = {};
-        headers.forEach((h, i) => obj[h] = vals[i] ?? '');
-        return obj;
+      return raw.filter((item) => {
+        if (tgl && item.tanggal !== tgl) return false;
+        if (peran !== 'semua' && (item.peran || 'siswa') !== peran) return false;
+        if (nama && !(item.nama || '').toLowerCase().includes(nama)) return false;
+        return true;
       });
     }
 
-    async function uploadMaster() {
-      const m = getMaster();
-      const fg = document.getElementById('f-guru').files[0];
-      const fs = document.getElementById('f-siswa').files[0];
-      if (fg) {
-        const rows = parseCsv(await fg.text());
-        m.guru = rows.map(r => ({
-          nama: r.nama || r['nama lengkap'] || '',
-          jabatan: /mapel/i.test(r.jabatan || '') ? 'Guru Mapel' : (/kepala/i.test(r.jabatan || '') ? 'Kepala Madrasah' : 'Guru Kelas')
-        })).filter(x => x.nama);
+    function renderTabel() {
+      const rows = getFilteredData();
+      const tbody = document.getElementById('tbodyRekap');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Belum ada data presensi.</td></tr>';
+        return;
       }
-      if (fs) {
-        const rows = parseCsv(await fs.text());
-        const grouped = {};
-        rows.forEach(r => {
-          const nama = r.nama || r['nama lengkap'] || '';
-          const kelas = r.kelas || r.rombel || 'Kelas 1';
-          if (nama) (grouped[kelas] ||= []).push(nama);
-        });
-        m.siswa = grouped;
+
+      tbody.innerHTML = rows.map((r, i) => {
+        const peran = r.peran || 'siswa';
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.tanggal || '-'}</td>
+            <td><span class="badge ${peran}">${peran.toUpperCase()}</span></td>
+            <td>${r.nama || '-'}</td>
+            <td>${r.kelasUnit || '-'}</td>
+            <td>${peran === 'guru' ? (r.jamDatang || '-') : '-'}</td>
+            <td>${peran === 'guru' ? (r.jamPulang || '-') : '-'}</td>
+            <td>${r.status || '-'}</td>
+            <td>${r.keterangan || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    ['filterTanggal', 'filterPeran', 'cariNama'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderTabel);
+      document.getElementById(id).addEventListener('change', renderTabel);
+    });
+
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const rows = getFilteredData();
+      const header = ['No','Tanggal','Peran','Nama','Kelas/Unit','Jam Datang','Jam Pulang','Status','Keterangan'];
+      const lines = [header.join(',')];
+
+      rows.forEach((r, i) => {
+        const peran = r.peran || 'siswa';
+        const vals = [
+          i + 1,
+          r.tanggal || '-',
+          peran,
+          r.nama || '-',
+          r.kelasUnit || '-',
+          peran === 'guru' ? (r.jamDatang || '-') : '-',
+          peran === 'guru' ? (r.jamPulang || '-') : '-',
+          r.status || '-',
+          r.keterangan || '-'
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(vals.join(','));
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rekap-presensi-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btnHapus').addEventListener('click', () => {
+      if (confirm('Yakin ingin menghapus seluruh data presensi di browser ini?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderTabel();
       }
-      setMaster(m);
-      document.getElementById('msg').textContent = 'Data master berhasil diperbarui.';
-    }
-
-    function naikkanKelas() {
-      if (!confirm('Naikkan semua siswa +1 kelas dan pindahkan Kelas 6 ke Lulus?')) return;
-      const m = getMaster();
-      const s = m.siswa || {};
-      const next = {
-        'Kelas 1': [],
-        'Kelas 2': s['Kelas 1'] || [],
-        'Kelas 3': s['Kelas 2'] || [],
-        'Kelas 4': s['Kelas 3'] || [],
-        'Kelas 5': s['Kelas 4'] || [],
-        'Kelas 6': s['Kelas 5'] || [],
-        'Lulus': [...(s['Lulus'] || []), ...(s['Kelas 6'] || [])]
-      };
-      m.siswa = next;
-      setMaster(m);
-      document.getElementById('msg').textContent = 'Kenaikan kelas & kelulusan selesai.';
-    }
-
-    function tambahSiswa() {
-      const kelas = document.getElementById('kelas-baru').value;
-      const nama = document.getElementById('nama-baru').value.trim();
-      if (!nama) return;
-      const m = getMaster();
-      (m.siswa[kelas] ||= []).push(nama);
-      setMaster(m);
-      document.getElementById('nama-baru').value = '';
-      document.getElementById('msg').textContent = `Ditambahkan ke ${kelas}: ${nama}.`;
-    }
-
-    function downloadDoc() {
-      const bulan = document.getElementById('bulan').value;
-      const mode = document.getElementById('filter-mode').value;
-      const rows = getAbsen()
-        .filter(r => r.tanggal?.startsWith(bulan) && (mode === 'semua' || r.mode === mode))
-        .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.nama.localeCompare(b.nama));
-
-      const trs = rows.map(r => `
-        <tr>
-          <td>${r.tanggal}</td>
-          <td>${r.mode === 'siswa' ? 'Siswa' : 'Guru'}</td>
-          <td>${r.mode === 'siswa' ? (r.kelas || '') : (r.jabatan || '')}</td>
-          <td>${r.nama}</td>
-          <td>${r.status}</td>
-          <td>${r.keterangan || '-'}</td>
-        </tr>`).join('');
-
-      const html = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
-        <head><meta charset="utf-8"><style>
-          body{font-family:Arial,sans-serif;font-size:11pt;}
-          h2{margin:0 0 6px;}
-          table{width:100%;border-collapse:collapse;margin-top:10px;}
-          th,td{border:1px solid #444;padding:6px 8px;text-align:left;}
-          th{background:#e8f0eb;}
-        </style></head>
-        <body>
-          <h2>Rekap Presensi MIS NU 03 Situwangi</h2>
-          <div>Periode: ${bulan} | Filter: ${mode} | Total baris: ${rows.length}</div>
-          <table>
-            <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kelas / Jabatan</th><th>Nama</th><th>Status</th><th>Keterangan</th></tr></thead>
-            <tbody>${trs || '<tr><td colspan="6">Tidak ada data.</td></tr>'}</tbody>
-          </table>
-        </body></html>`;
-
-      dlFile(`rekap-presensi-${bulan}-${mode}.doc`, html, 'application/msword');
-    }
-
-    if (sessionStorage.getItem('minu03_admin_auth') === '1') buka();
+    });
   </script>
 </body>
 </html>
